@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>AutoCare — اختبار الإيميل</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Cairo',sans-serif;background:#0a0a1f;color:#fff;min-height:100vh;padding:24px 14px 60px;}
+    .page{max-width:620px;margin:0 auto;}
+
+    .header{text-align:center;margin-bottom:24px;}
+    .logo{font-size:34px;font-weight:900;background:linear-gradient(135deg,#FF6B00,#FFa040);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .subtitle{color:rgba(255,255,255,0.4);font-size:13px;margin-top:4px;}
+
+    /* ===== SETUP GUIDE ===== */
+    .guide{background:rgba(84,160,255,0.07);border:1px solid rgba(84,160,255,0.25);border-radius:16px;padding:22px;margin-bottom:20px;}
+    .guide-title{font-size:15px;font-weight:800;color:#54a0ff;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    .step{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start;}
+    .sn{min-width:26px;height:26px;background:#FF6B00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;flex-shrink:0;margin-top:2px;}
+    .st{font-size:13px;color:rgba(255,255,255,0.72);line-height:1.75;}
+    .st a{color:#FF6B00;text-decoration:none;}
+    .st a:hover{text-decoration:underline;}
+    .st code{background:rgba(255,107,0,0.15);color:#FFa040;padding:2px 8px;border-radius:5px;font-family:monospace;font-size:12px;}
+    .st strong{color:#fff;}
+
+    /* ===== STATUS ===== */
+    .status-box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,107,0,0.18);border-radius:14px;padding:18px 20px;margin-bottom:16px;}
+    .status-title{font-size:14px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+    .srow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;}
+    .srow:last-child{border:none;}
+    .slbl{color:rgba(255,255,255,0.45);}
+    .pill{display:inline-flex;align-items:center;gap:4px;padding:3px 12px;border-radius:99px;font-size:11px;font-weight:700;}
+    .p-ok  {background:rgba(0,208,132,0.15);color:#00d084;}
+    .p-err {background:rgba(255,71,87,0.15);color:#ff4757;}
+    .p-warn{background:rgba(255,165,2,0.15);color:#ffa502;}
+    .p-blue{background:rgba(84,160,255,0.15);color:#54a0ff;}
+
+    /* ===== ERROR EXPLAINER ===== */
+    .error-box{background:rgba(255,71,87,0.07);border:1px solid rgba(255,71,87,0.25);border-radius:14px;padding:18px 20px;margin-bottom:16px;display:none;}
+    .error-box.show{display:block;}
+    .error-title{font-size:14px;font-weight:800;color:#ff4757;margin-bottom:12px;}
+    .fix-item{display:flex;gap:10px;margin-bottom:10px;font-size:13px;color:rgba(255,255,255,0.7);}
+    .fix-icon{font-size:18px;flex-shrink:0;}
+
+    /* ===== CARDS ===== */
+    .card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:20px;margin-bottom:12px;transition:border-color .3s;}
+    .card:hover{border-color:rgba(255,107,0,0.3);}
+    .card-title{font-size:14px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+    label{display:block;font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:5px;font-weight:600;}
+    input,select{width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;padding:9px 13px;font-size:13px;font-family:'Cairo',sans-serif;margin-bottom:10px;transition:border-color .3s;}
+    input:focus,select:focus{border-color:#FF6B00;outline:none;background:rgba(255,107,0,0.06);}
+    input::placeholder{color:rgba(255,255,255,0.2);}
+    select option{background:#0d0d1f;}
+
+    .btn{width:100%;padding:11px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:'Cairo',sans-serif;transition:all .3s;color:#fff;}
+    .btn-orange{background:linear-gradient(135deg,#FF6B00,#cc5500);}
+    .btn-green {background:linear-gradient(135deg,#00d084,#00b36b);}
+    .btn-red   {background:linear-gradient(135deg,#ff4757,#cc0020);}
+    .btn-blue  {background:linear-gradient(135deg,#54a0ff,#2e86de);}
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.1);}
+    .btn:disabled{opacity:0.45;transform:none;cursor:not-allowed;filter:none;}
+
+    .result{margin-top:10px;padding:11px 14px;border-radius:9px;font-size:13px;display:none;animation:up .3s ease;}
+    .rok {background:rgba(0,208,132,0.1);border:1px solid rgba(0,208,132,0.3);color:#00d084;}
+    .rerr{background:rgba(255,71,87,0.1);border:1px solid rgba(255,71,87,0.3);color:#ff4757;}
+
+    @keyframes up{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+    .back{display:block;text-align:center;margin-top:20px;color:rgba(255,255,255,0.35);font-size:13px;text-decoration:none;}
+    .back:hover{color:#FF6B00;}
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="logo">🔧 AutoCare</div>
+    <div class="subtitle">صفحة اختبار نظام الإيميل — Brevo API</div>
+  </div>
+
+  <!-- ===== SETUP GUIDE ===== -->
+  <div class="guide">
+    <div class="guide-title">📋 إعداد Brevo API (مجاني — بدون بطاقة)</div>
+    <div class="step">
+      <div class="sn">1</div>
+      <div class="st">سجّل مجاناً على <a href="https://app.brevo.com/account/register" target="_blank">app.brevo.com/account/register</a></div>
+    </div>
+    <div class="step">
+      <div class="sn">2</div>
+      <div class="st">بعد الدخول: <strong>Settings → API Keys → Generate new API key</strong> → انسخ المفتاح</div>
+    </div>
+    <div class="step">
+      <div class="sn">3</div>
+      <div class="st">
+        أنشئ ملف <code>.env</code> في مجلد <code>autocare</code> وضع فيه:<br/>
+        <code>BREVO_API_KEY=xkeysib-xxxxxxxxxxxx</code><br/>
+        <code>FROM_EMAIL=بريدك@gmail.com</code><br/>
+        <code>FROM_NAME=AutoCare</code>
+      </div>
+    </div>
+    <div class="step">
+      <div class="sn">4</div>
+      <div class="st">في Terminal داخل مجلد <code>autocare</code>: شغّل <code>npm install</code> ثم <code>npm start</code></div>
+    </div>
+    <div class="step">
+      <div class="sn">5</div>
+      <div class="st">ارجع لهذه الصفحة واضغط <strong>"فحص الاتصال"</strong> ← يجب أن تظهر ✅</div>
+    </div>
+  </div>
+
+  <!-- ===== STATUS ===== -->
+  <div class="status-box">
+    <div class="status-title">📊 حالة النظام</div>
+    <div class="srow"><span class="slbl">🖥️ خادم Node.js</span><span id="srvStatus"><span class="pill p-warn">⏳ جاري الفحص...</span></span></div>
+    <div class="srow"><span class="slbl">🔑 Brevo API Key</span><span id="brevoStatus"><span class="pill p-warn">⏳</span></span></div>
+    <div class="srow"><span class="slbl">📧 حساب Brevo</span><span id="brevoEmail" style="font-size:12px;color:rgba(255,255,255,0.45)">—</span></div>
+    <div class="srow"><span class="slbl">📊 الخطة / الرصيد</span><span id="brevoPlan" style="font-size:12px;color:rgba(255,255,255,0.45)">—</span></div>
+    <div style="margin-top:14px">
+      <button class="btn btn-blue" onclick="checkStatus()">🔄 فحص الاتصال</button>
+    </div>
+  </div>
+
+  <!-- ===== ERROR EXPLAINER ===== -->
+  <div class="error-box" id="errorBox">
+    <div class="error-title">❌ سبب خطأ "fetch failed"</div>
+    <div class="fix-item"><span class="fix-icon">1️⃣</span><span>خادم Node.js <strong>غير شغّال</strong> — افتح Terminal في مجلد <code>autocare</code> وشغّل: <code>npm start</code></span></div>
+    <div class="fix-item"><span class="fix-icon">2️⃣</span><span>ملف <code>.env</code> <strong>غير موجود</strong> — انسخ <code>.env.example</code> وسمّيه <code>.env</code> وعبّئ القيم</span></div>
+    <div class="fix-item"><span class="fix-icon">3️⃣</span><span>Port خاطئ — تأكد أن الخادم يعمل على <code>localhost:3000</code> وهو نفس port الموقع</span></div>
+    <div class="fix-item"><span class="fix-icon">4️⃣</span><span>بعد تعديل <code>.env</code> أوقف الخادم (Ctrl+C) وأعد تشغيله: <code>npm start</code></span></div>
+  </div>
+
+  <!-- ===== TEST: Quick ===== -->
+  <div class="card">
+    <div class="card-title">⚡ اختبار سريع</div>
+    <p style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:12px">يرسل إيميل اختبار للبريد المضبوط في FROM_EMAIL بملف .env</p>
+    <button class="btn btn-orange" id="btnQuick" onclick="quickTest()">🚀 إرسال اختبار</button>
+    <div class="result" id="r-quick"></div>
+  </div>
+
+  <!-- ===== TEST: Welcome ===== -->
+  <div class="card">
+    <div class="card-title">🎉 إيميل الترحيب</div>
+    <label>البريد الإلكتروني</label>
+    <input type="email" id="w-to" placeholder="test@gmail.com"/>
+    <label>الاسم</label>
+    <input type="text" id="w-name" placeholder="محمد أحمد" value="محمد أحمد"/>
+    <button class="btn btn-orange" id="btnWelcome" onclick="testWelcome()">إرسال إيميل ترحيب 🎉</button>
+    <div class="result" id="r-welcome"></div>
+  </div>
+
+  <!-- ===== TEST: Maintenance ===== -->
+  <div class="card">
+    <div class="card-title">🔧 تذكير الصيانة</div>
+    <label>البريد الإلكتروني</label>
+    <input type="email" id="m-to" placeholder="test@gmail.com"/>
+    <label>اسم السيارة</label>
+    <input type="text" id="m-car" value="Toyota Corolla 2019"/>
+    <label>نوع الصيانة</label>
+    <input type="text" id="m-type" value="تغيير زيت"/>
+    <label>حالة الصيانة</label>
+    <select id="m-days">
+      <option value="-5">🔴 منتهية منذ 5 أيام</option>
+      <option value="3">🟡 بعد 3 أيام</option>
+      <option value="14">🔵 بعد 14 يوم</option>
+      <option value="30">🟢 بعد 30 يوم</option>
+    </select>
+    <button class="btn btn-blue" id="btnMaint" onclick="testMaint()">إرسال تذكير صيانة 🔧</button>
+    <div class="result" id="r-maint"></div>
+  </div>
+
+  <!-- ===== TEST: Approval ===== -->
+  <div class="card">
+    <div class="card-title">✅ موافقة تقني</div>
+    <label>بريد التقني</label>
+    <input type="email" id="a-to" placeholder="tech@gmail.com"/>
+    <label>اسم التقني</label>
+    <input type="text" id="a-name" value="أحمد بن علي"/>
+    <button class="btn btn-green" id="btnApprove" onclick="testApproval()">إرسال إيميل موافقة ✅</button>
+    <div class="result" id="r-approval"></div>
+  </div>
+
+  <!-- ===== TEST: Rejection ===== -->
+  <div class="card">
+    <div class="card-title">❌ رفض تقني</div>
+    <label>بريد التقني</label>
+    <input type="email" id="rj-to" placeholder="tech@gmail.com"/>
+    <label>اسم التقني</label>
+    <input type="text" id="rj-name" value="كريم مسعود"/>
+    <button class="btn btn-red" id="btnReject" onclick="testRejection()">إرسال إيميل رفض ❌</button>
+    <div class="result" id="r-rejection"></div>
+  </div>
+
+  <a href="/" class="back">← العودة للموقع الرئيسي</a>
+</div>
+
+<script>
+// ===== HELPERS =====
+function showResult(id, ok, msg) {
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  el.className = 'result ' + (ok ? 'rok' : 'rerr');
+  el.innerHTML = ok
+    ? '✅ تم الإرسال! تحقق من البريد الوارد أو مجلد Spam'
+    : '❌ خطأ: ' + (msg || 'unknown');
+}
+
+function busy(btnId, state, label) {
+  const btn = document.getElementById(btnId);
+  btn.disabled = state;
+  if (state) btn.textContent = '⏳ جاري الإرسال...';
+  else btn.textContent = label;
+}
+
+async function callAPI(endpoint, data) {
+  const r = await fetch('/api/email/' + endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  return r.json();
+}
+
+// ===== STATUS CHECK =====
+async function checkStatus() {
+  document.getElementById('errorBox').classList.remove('show');
+  document.getElementById('srvStatus').innerHTML  = '<span class="pill p-warn">⏳ جاري...</span>';
+  document.getElementById('brevoStatus').innerHTML = '<span class="pill p-warn">⏳</span>';
+
+  try {
+    // 1) Check server
+    const r = await fetch('/api/email/status', { signal: AbortSignal.timeout(5000) });
+    document.getElementById('srvStatus').innerHTML = '<span class="pill p-ok">✅ يعمل</span>';
+
+    // 2) Check Brevo key
+    const d = await r.json();
+    if (d.ok) {
+      document.getElementById('brevoStatus').innerHTML = '<span class="pill p-ok">✅ مفتاح صالح</span>';
+      document.getElementById('brevoEmail').textContent = d.email || '—';
+      document.getElementById('brevoPlan').textContent  =
+        (d.plan || '—') + (d.credits ? ' — رصيد: ' + d.credits : '');
+    } else {
+      document.getElementById('brevoStatus').innerHTML =
+        '<span class="pill p-err">❌ ' + (d.reason || 'مفتاح خاطئ') + '</span>';
+      // Show fix guide
+      document.getElementById('errorBox').classList.add('show');
+    }
+  } catch(e) {
+    // Server not running
+    document.getElementById('srvStatus').innerHTML =
+      '<span class="pill p-err">❌ الخادم غير شغّال</span>';
+    document.getElementById('brevoStatus').innerHTML = '<span class="pill p-warn">—</span>';
+    document.getElementById('errorBox').classList.add('show');
+  }
+}
+
+// ===== TESTS =====
+async function quickTest() {
+  busy('btnQuick', true, '');
+  try {
+    const r = await fetch('/api/email/test');
+    const d = await r.json();
+    showResult('r-quick', d.success, d.error || d.reason);
+  } catch(e) {
+    showResult('r-quick', false, 'الخادم غير شغّال — شغّل npm start أولاً');
+    document.getElementById('errorBox').classList.add('show');
+  }
+  busy('btnQuick', false, '🚀 إرسال اختبار');
+}
+
+async function testWelcome() {
+  const to = document.getElementById('w-to').value.trim();
+  const name = document.getElementById('w-name').value.trim();
+  if (!to) return alert('أدخل البريد الإلكتروني');
+  busy('btnWelcome', true, '');
+  try {
+    const d = await callAPI('welcome', { to, name });
+    showResult('r-welcome', d.success, d.error || d.reason);
+  } catch(e) {
+    showResult('r-welcome', false, 'الخادم غير شغّال — شغّل npm start أولاً');
+    document.getElementById('errorBox').classList.add('show');
+  }
+  busy('btnWelcome', false, 'إرسال إيميل ترحيب 🎉');
+}
+
+async function testMaint() {
+  const to = document.getElementById('m-to').value.trim();
+  if (!to) return alert('أدخل البريد الإلكتروني');
+  const daysLeft = parseInt(document.getElementById('m-days').value);
+  const nextDate = new Date(Date.now() + daysLeft * 864e5).toISOString().split('T')[0];
+  busy('btnMaint', true, '');
+  try {
+    const d = await callAPI('maintenance-reminder', {
+      to, userName: 'مستخدم تجريبي',
+      carName:  document.getElementById('m-car').value,
+      maintType: document.getElementById('m-type').value,
+      nextDate, daysLeft
+    });
+    showResult('r-maint', d.success, d.error || d.reason);
+  } catch(e) {
+    showResult('r-maint', false, 'الخادم غير شغّال — شغّل npm start أولاً');
+    document.getElementById('errorBox').classList.add('show');
+  }
+  busy('btnMaint', false, 'إرسال تذكير صيانة 🔧');
+}
+
+async function testApproval() {
+  const to = document.getElementById('a-to').value.trim();
+  const name = document.getElementById('a-name').value.trim();
+  if (!to) return alert('أدخل البريد الإلكتروني');
+  busy('btnApprove', true, '');
+  try {
+    const d = await callAPI('tech-approved', { to, name, speciality: 'ميكانيك' });
+    showResult('r-approval', d.success, d.error || d.reason);
+  } catch(e) {
+    showResult('r-approval', false, 'الخادم غير شغّال — شغّل npm start أولاً');
+    document.getElementById('errorBox').classList.add('show');
+  }
+  busy('btnApprove', false, 'إرسال إيميل موافقة ✅');
+}
+
+async function testRejection() {
+  const to = document.getElementById('rj-to').value.trim();
+  const name = document.getElementById('rj-name').value.trim();
+  if (!to) return alert('أدخل البريد الإلكتروني');
+  busy('btnReject', true, '');
+  try {
+    const d = await callAPI('tech-rejected', { to, name });
+    showResult('r-rejection', d.success, d.error || d.reason);
+  } catch(e) {
+    showResult('r-rejection', false, 'الخادم غير شغّال — شغّل npm start أولاً');
+    document.getElementById('errorBox').classList.add('show');
+  }
+  busy('btnReject', false, 'إرسال إيميل رفض ❌');
+}
+
+// Auto check on load
+window.addEventListener('DOMContentLoaded', checkStatus);
+</script>
+</body>
+</html>

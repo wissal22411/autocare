@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <title>AutoCare — إدخال بيانات تجريبية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: #0a0a1f; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .container { max-width: 600px; width: 100%; }
+    h1 { font-size: 28px; font-weight: 900; margin-bottom: 8px; background: linear-gradient(135deg,#FF6B00,#FFa040); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    p { color: rgba(255,255,255,0.6); margin-bottom: 28px; font-size: 14px; }
+    .btn { background: linear-gradient(135deg,#FF6B00,#cc5500); color: #fff; padding: 14px 28px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; margin-bottom: 12px; font-family: 'Cairo', sans-serif; transition: all 0.3s; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,0,0.3); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .log { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,107,0,0.2); border-radius: 12px; padding: 20px; margin-top: 20px; max-height: 300px; overflow-y: auto; }
+    .log-item { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; color: rgba(255,255,255,0.7); }
+    .log-item.success { color: #00d084; }
+    .log-item.error { color: #ff4757; }
+    .warning { background: rgba(255,165,2,0.1); border: 1px solid rgba(255,165,2,0.3); border-radius: 10px; padding: 14px; margin-bottom: 20px; font-size: 13px; color: #ffa502; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🔥 بيانات تجريبية</h1>
+  <p>أداة لإدخال بيانات تجريبية في Firestore لاختبار الموقع</p>
+
+  <div class="warning">
+    ⚠️ استخدم هذه الأداة فقط في بيئة التطوير. لا تستخدمها في الإنتاج.
+  </div>
+
+  <button class="btn" id="seedBtn" onclick="seedAll()">🚀 إدخال كل البيانات التجريبية</button>
+  <button class="btn" style="background:linear-gradient(135deg,#54a0ff,#2e86de)" onclick="seedTechs()">👨‍🔧 إضافة تقنيين تجريبيين فقط</button>
+  <button class="btn" style="background:linear-gradient(135deg,#00d084,#00b36b)" onclick="seedPosts()">💬 إضافة منشورات تجريبية</button>
+
+  <div class="log" id="logContainer" style="display:none"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script>
+function log(msg, type = '') {
+  const container = document.getElementById('logContainer');
+  container.style.display = 'block';
+  const div = document.createElement('div');
+  div.className = `log-item ${type}`;
+  div.textContent = msg;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+const TECHNICIANS_DATA = [
+  { name: 'أحمد بن علي', email: 'ahmed@tech.dz', phone: '0550123456', speciality: 'ميكانيك', location: 'سطيف', rating: 4.8, ratingsCount: 24 },
+  { name: 'كريم مسعود', email: 'karim@tech.dz', phone: '0661234567', speciality: 'كهرباء', location: 'الجزائر العاصمة', rating: 4.5, ratingsCount: 18 },
+  { name: 'يوسف زروق', email: 'youcef@tech.dz', phone: '0770987654', speciality: 'دهان', location: 'عنابة', rating: 4.2, ratingsCount: 11 },
+  { name: 'بلال حميدي', email: 'bilal@tech.dz', phone: '0551234567', speciality: 'إطارات', location: 'وهران', rating: 4.6, ratingsCount: 32 },
+  { name: 'رضا بوبكر', email: 'reda@tech.dz', phone: '0662345678', speciality: 'تكييف', location: 'قسنطينة', rating: 4.0, ratingsCount: 8 },
+  { name: 'نور الدين عمار', email: 'nour@tech.dz', phone: '0773456789', speciality: 'ميكانيك', location: 'بجاية', rating: 4.9, ratingsCount: 45 },
+];
+
+const SERVICES_DATA = [
+  { name: 'تشخيص الأعطال', price: 2000, description: 'فحص شامل للمركبة وتشخيص المشاكل' },
+  { name: 'إصلاح المحرك', price: 15000, description: 'فك وإصلاح وتركيب محرك السيارة' },
+  { name: 'تغيير الزيت', price: 1500, description: 'تغيير زيت المحرك والفلتر' },
+  { name: 'إصلاح الفرامل', price: 5000, description: 'تبديل أحذية الفرامل وتصليح نظام الفرملة' },
+  { name: 'شحن البطارية', price: 1000, description: 'شحن أو تبديل بطارية السيارة' },
+  { name: 'ضبط الإطارات', price: 800, description: 'ضغط وتوازن وتبديل الإطارات' },
+];
+
+const POSTS_DATA = [
+  { content: 'السلام عليكم، سيارتي لا تشتغل في الصباح، ماذا يمكن أن يكون السبب؟ 🚗', authorName: 'محمد الأمين' },
+  { content: 'نصيحة: غيّروا زيت المحرك كل 5000 كم لحماية المحرك 🔧', authorName: 'فاطمة زهرة' },
+  { content: 'تجربتي مع الميكانيكي أحمد ممتازة، أنصح الجميع به! ⭐⭐⭐⭐⭐', authorName: 'عمر بلقاسم' },
+  { content: 'هل يوجد أحد لديه تجربة مع تغيير ناقل الحركة؟ يبدو غالياً جداً 😅', authorName: 'خالد بن يوسف' },
+  { content: 'تحذير: لا تتجاهلوا ضوء Check Engine! يمكن أن يكون مشكلة خطيرة 🚨', authorName: 'نسرين حمزاوي' },
+];
+
+async function seedTechs() {
+  log('🔄 بدء إضافة التقنيين...', '');
+  for (const tech of TECHNICIANS_DATA) {
+    try {
+      const docRef = db.collection('technicians').doc();
+      const uid = docRef.id;
+      await docRef.set({
+        uid,
+        ...tech,
+        verified: true,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+
+      // Add services for this tech
+      for (const svc of SERVICES_DATA.slice(0, Math.floor(Math.random() * 3) + 2)) {
+        await db.collection('services').add({
+          technicianId: uid,
+          ...svc,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+
+      log(`✅ تم إضافة التقني: ${tech.name}`, 'success');
+    } catch (err) {
+      log(`❌ خطأ: ${err.message}`, 'error');
+    }
+  }
+  log('🎉 تم إضافة جميع التقنيين!', 'success');
+}
+
+async function seedPosts() {
+  log('🔄 بدء إضافة المنشورات...', '');
+  for (const post of POSTS_DATA) {
+    try {
+      await db.collection('posts').add({
+        ...post,
+        authorId: 'demo_' + Math.random().toString(36).substr(2, 9),
+        likes: Math.floor(Math.random() * 20),
+        commentsCount: Math.floor(Math.random() * 8),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      log(`✅ تم إضافة المنشور: ${post.content.substring(0, 40)}...`, 'success');
+    } catch (err) {
+      log(`❌ خطأ: ${err.message}`, 'error');
+    }
+  }
+  log('🎉 تم إضافة المنشورات!', 'success');
+}
+
+async function seedAll() {
+  document.getElementById('seedBtn').disabled = true;
+  await seedTechs();
+  await seedPosts();
+  document.getElementById('seedBtn').disabled = false;
+  log('🚀 تم إدخال كل البيانات التجريبية بنجاح!', 'success');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AutoCare — منصة الصيانة الذكية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/global.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="auth-page">
+<div class="bg-layer"><div class="bg-gear gear1">⚙️</div><div class="bg-gear gear2">⚙️</div><div class="orb orb1"></div><div class="orb orb2"></div></div>
+<div class="auth-wrap">
+  <div class="brand"><span class="brand-icon">🔧</span><h1 class="brand-name">AutoCare</h1><p class="brand-sub">منصة الصيانة الذكية للسيارات</p></div>
+  <div class="auth-tabs"><button class="tab active" onclick="switchTab('login')">تسجيل الدخول</button><button class="tab" onclick="switchTab('register')">إنشاء حساب</button></div>
+
+  <!-- LOGIN -->
+  <form id="formLogin" class="auth-card active" onsubmit="doLogin(event)">
+    <div class="form-group"><label>البريد الإلكتروني</label><div class="input-wrap"><span class="input-icon">📧</span><input type="email" id="lEmail" placeholder="example@gmail.com" required/></div></div>
+    <div class="form-group"><label>كلمة المرور</label><div class="input-wrap"><span class="input-icon">🔒</span><input type="password" id="lPass" placeholder="••••••••" required/></div></div>
+    <div class="error-msg" id="loginErr"></div>
+    <button class="btn-primary" id="btnLogin" type="submit"><span class="t">دخول 🚀</span><span class="l hidden">⏳ جاري...</span></button>
+  </form>
+
+  <!-- STEP 1: بريد + كلمة مرور -->
+  <div id="formStep1" class="auth-card">
+    <div class="stepper">
+      <div class="step active"><div class="sc">1</div><div class="sl">البريد</div></div><div class="sline"></div>
+      <div class="step"><div class="sc">2</div><div class="sl">الكود</div></div><div class="sline"></div>
+      <div class="step"><div class="sc">3</div><div class="sl">الحساب</div></div>
+    </div>
+    <p class="step-hint">أدخل بياناتك — سنرسل كود التحقق لبريدك 📩</p>
+    <div class="form-group"><label>الاسم الكامل</label><div class="input-wrap"><span class="input-icon">👤</span><input id="s1Name" type="text" placeholder="محمد أحمد" required/></div></div>
+    <div class="form-group"><label>البريد الإلكتروني</label><div class="input-wrap"><span class="input-icon">📧</span><input id="s1Email" type="email" placeholder="example@gmail.com" required/></div></div>
+    <div class="form-group"><label>كلمة المرور</label><div class="input-wrap"><span class="input-icon">🔒</span><input id="s1Pass" type="password" placeholder="6 أحرف على الأقل" minlength="6" required/></div></div>
+    <div class="form-group"><label>تأكيد كلمة المرور</label><div class="input-wrap"><span class="input-icon">🔑</span><input id="s1Pass2" type="password" placeholder="••••••••" minlength="6" required/></div></div>
+    <div class="error-msg" id="err1"></div>
+    <button class="btn-primary" id="btnSendOtp" onclick="sendOTP()"><span class="t">إرسال كود التحقق 📤</span><span class="l hidden">⏳ جاري الإرسال...</span></button>
+  </div>
+
+  <!-- STEP 2: OTP -->
+  <div id="formStep2" class="auth-card">
+    <div class="stepper">
+      <div class="step done"><div class="sc">✓</div><div class="sl">البريد</div></div><div class="sline active"></div>
+      <div class="step active"><div class="sc">2</div><div class="sl">الكود</div></div><div class="sline"></div>
+      <div class="step"><div class="sc">3</div><div class="sl">الحساب</div></div>
+    </div>
+    <p class="step-hint" id="otpHint">📩 تم إرسال الكود إلى بريدك</p>
+    <div class="otp-row">
+      <input class="ob" type="text" inputmode="numeric" maxlength="1" id="o0" oninput="oIn(this,0)" onkeydown="oKD(event,0)" onpaste="oPst(event)"/>
+      <input class="ob" type="text" inputmode="numeric" maxlength="1" id="o1" oninput="oIn(this,1)" onkeydown="oKD(event,1)"/>
+      <input class="ob" type="text" inputmode="numeric" maxlength="1" id="o2" oninput="oIn(this,2)" onkeydown="oKD(event,2)"/>
+      <span class="otp-sep">–</span>
+      <input class="ob" type="text" inputmode="numeric" maxlength="1" id="o3" oninput="oIn(this,3)" onkeydown="oKD(event,3)"/>
+      <input class="ob" type="text" inputmode="numeric" maxlength="1" id="o4" oninput="oIn(this,4)" onkeydown="oKD(event,4)"/>
+      <input class="ob" type="text" inputmode="numeric" maxlength="1" id="o5" oninput="oIn(this,5)" onkeydown="oKD(event,5)"/>
+    </div>
+    <div class="error-msg" id="err2" style="text-align:center"></div>
+    <div class="otp-timer" id="timerRow">⏳ ينتهي بعد: <strong id="timerNum" style="color:var(--primary)">10:00</strong></div>
+    <button class="btn-primary" id="btnVerify" onclick="verifyOTP()"><span class="t">تحقق من الكود ✅</span><span class="l hidden">⏳ جاري...</span></button>
+    <div class="otp-resend"><span>لم يصلك الكود؟</span><button id="btnResend" class="link-btn" disabled onclick="resendOTP()">إعادة الإرسال</button></div>
+    <button class="back-btn" onclick="goStep(1)">← تغيير البريد الإلكتروني</button>
+  </div>
+
+  <!-- STEP 3: معلومات الحساب -->
+  <form id="formStep3" class="auth-card" onsubmit="createAccount(event)">
+    <div class="stepper">
+      <div class="step done"><div class="sc">✓</div><div class="sl">البريد</div></div><div class="sline active"></div>
+      <div class="step done"><div class="sc">✓</div><div class="sl">الكود</div></div><div class="sline active"></div>
+      <div class="step active"><div class="sc">3</div><div class="sl">الحساب</div></div>
+    </div>
+    <div class="verified-pill">✅<div><div style="font-size:13px;font-weight:700">البريد تم التحقق منه</div><div id="verEmail" style="font-size:11px;color:var(--text-muted)"></div></div></div>
+    <div class="form-group"><label>نوع الحساب</label><div class="input-wrap"><span class="input-icon">🎭</span><select id="s3Role" onchange="toggleTech(this.value)"><option value="user">👤 مستخدم عادي</option><option value="technician">👨‍🔧 تقني / ميكانيكي</option></select></div></div>
+    <div class="form-group"><label>رقم الهاتف (اختياري)</label><div class="input-wrap"><span class="input-icon">📞</span><input id="s3Phone" type="tel" placeholder="0550000000"/></div></div>
+    <div id="techFields" style="display:none">
+      <div class="form-group"><label>التخصص</label><div class="input-wrap"><span class="input-icon">🔧</span><select id="s3Spec"><option>ميكانيك عام</option><option>كهرباء السيارات</option><option>دهان وهيكل</option><option>إطارات وجنوط</option><option>تكييف السيارة</option><option>ناقل الحركة</option></select></div></div>
+      <div class="form-group"><label>المدينة / الولاية</label><div class="input-wrap"><span class="input-icon">📍</span><input id="s3City" type="text" placeholder="مثال: سطيف"/></div></div>
+      <div class="form-group"><label>سنوات الخبرة</label><div class="input-wrap"><span class="input-icon">📅</span><select id="s3Exp"><option value="1">أقل من سنة</option><option value="2">1-3 سنوات</option><option value="5">3-5 سنوات</option><option value="10">5-10 سنوات</option><option value="15">أكثر من 10 سنوات</option></select></div></div>
+      <div class="form-group"><label>وثيقة الإثبات 📎</label><div class="upload-area" onclick="document.getElementById('s3Doc').click()"><input type="file" id="s3Doc" accept=".pdf,.jpg,.jpeg,.png" onchange="showDoc(this)" style="display:none"/><div style="font-size:26px">📄</div><p style="font-size:12px;color:var(--text-muted);margin-top:5px">اضغط لرفع الوثيقة</p><div id="docName" style="font-size:11px;color:var(--primary);margin-top:3px;font-weight:700"></div></div></div>
+      <div class="form-group"><label>رسالة للإدارة (اختياري)</label><div class="input-wrap"><textarea id="s3Msg" placeholder="عرّف بنفسك..." rows="2" style="padding:9px 12px;min-height:62px"></textarea></div></div>
+    </div>
+    <div class="error-msg" id="err3"></div>
+    <button class="btn-primary" id="btnCreate" type="submit"><span class="t">إنشاء الحساب 🎉</span><span class="l hidden">⏳ جاري الإنشاء...</span></button>
+  </form>
+
+  <!-- PENDING -->
+  <div id="formPending" style="display:none" class="auth-card">
+    <div style="text-align:center;padding:16px 0"><div style="font-size:52px;margin-bottom:12px">⏳</div><h3 style="font-size:17px;font-weight:800;color:var(--warning);margin-bottom:8px">طلبك قيد المراجعة</h3><p style="font-size:13px;color:var(--text-muted);line-height:1.8">تم إرسال طلبك للإدارة.<br/>ستصلك رسالة على بريدك عند الموافقة.</p></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+</body></html>

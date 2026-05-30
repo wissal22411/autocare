@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>AutoCare — إعداد Brevo API Key</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Cairo',sans-serif;background:#0a0a1f;color:#fff;min-height:100vh;padding:24px 14px;}
+    .page{max-width:620px;margin:0 auto;}
+    .header{text-align:center;margin-bottom:24px;}
+    .logo{font-size:32px;font-weight:900;background:linear-gradient(135deg,#FF6B00,#FFa040);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .subtitle{color:rgba(255,255,255,0.4);font-size:13px;margin-top:4px;}
+    .card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,107,0,0.2);border-radius:16px;padding:22px;margin-bottom:14px;}
+    .card-title{font-size:15px;font-weight:800;margin-bottom:14px;color:#FF6B00;display:flex;align-items:center;gap:8px;}
+    .step{display:flex;gap:11px;margin-bottom:13px;align-items:flex-start;}
+    .sn{min-width:28px;height:28px;background:#FF6B00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0;margin-top:1px;}
+    .st{font-size:13px;color:rgba(255,255,255,0.75);line-height:1.75;}
+    .st a{color:#FF6B00;text-decoration:none;}
+    .st code{background:rgba(255,107,0,0.15);color:#FFa040;padding:2px 8px;border-radius:5px;font-family:monospace;font-size:12px;}
+    .st strong{color:#fff;}
+    label{display:block;font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:6px;font-weight:600;}
+    input{width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;padding:10px 14px;font-size:13px;font-family:'Cairo',sans-serif;margin-bottom:4px;}
+    input:focus{border-color:#FF6B00;outline:none;}
+    input::placeholder{color:rgba(255,255,255,0.25);}
+    .btn{width:100%;background:linear-gradient(135deg,#FF6B00,#cc5500);color:#fff;padding:12px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:'Cairo',sans-serif;transition:all .3s;margin-top:10px;}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,107,0,.3);}
+    .btn-green{background:linear-gradient(135deg,#00d084,#00b36b);}
+    .result{margin-top:10px;padding:12px 15px;border-radius:9px;font-size:13px;display:none;}
+    .ok{background:rgba(0,208,132,0.1);border:1px solid rgba(0,208,132,.3);color:#00d084;}
+    .err{background:rgba(255,71,87,0.1);border:1px solid rgba(255,71,87,.3);color:#ff4757;}
+    .code-block{background:#0d1117;border:1px solid rgba(255,107,0,.2);border-radius:10px;padding:14px;margin:10px 0;font-family:monospace;font-size:12px;color:#e6edf3;direction:ltr;text-align:left;position:relative;}
+    .copy-btn{position:absolute;top:8px;left:8px;background:rgba(255,107,0,.15);border:1px solid rgba(255,107,0,.3);color:#FF6B00;padding:3px 10px;border-radius:5px;font-size:11px;cursor:pointer;font-family:'Cairo',sans-serif;}
+    .success-big{text-align:center;padding:28px;display:none;}
+    .success-big .icon{font-size:56px;margin-bottom:12px;}
+    .success-big h3{font-size:20px;font-weight:800;color:#00d084;margin-bottom:8px;}
+    .success-big p{font-size:14px;color:rgba(255,255,255,.6);}
+    a.back{display:block;text-align:center;margin-top:16px;color:rgba(255,255,255,.35);font-size:13px;text-decoration:none;}
+    a.back:hover{color:#FF6B00;}
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="logo">🔧 AutoCare</div>
+    <div class="subtitle">إعداد Brevo API Key لإرسال الإيميلات</div>
+  </div>
+
+  <!-- STEP 1: Get API Key -->
+  <div class="card">
+    <div class="card-title">📋 الخطوة 1 — الحصول على API Key من Brevo</div>
+    <div class="step">
+      <div class="sn">1</div>
+      <div class="st">افتح <a href="https://app.brevo.com/account/register" target="_blank">app.brevo.com/account/register</a> وسجّل مجاناً <strong>(بدون بطاقة)</strong></div>
+    </div>
+    <div class="step">
+      <div class="sn">2</div>
+      <div class="st">بعد الدخول، اضغط على اسمك في الأعلى → <strong>SMTP & API</strong> → تبويب <strong>API Keys</strong></div>
+    </div>
+    <div class="step">
+      <div class="sn">3</div>
+      <div class="st">اضغط <strong>"Generate a new API key"</strong> → اكتب اسم <code>AutoCare</code> → <strong>Generate</strong></div>
+    </div>
+    <div class="step">
+      <div class="sn">4</div>
+      <div class="st">انسخ المفتاح الذي يبدأ بـ <code>xkeysib-</code> والصقه أدناه</div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Add Sender -->
+  <div class="card">
+    <div class="card-title">📧 الخطوة 2 — إضافة بريد المرسل</div>
+    <div class="step">
+      <div class="sn">1</div>
+      <div class="st">في Brevo: <strong>Senders & IPs</strong> → <strong>Senders</strong> → <strong>Add a Sender</strong></div>
+    </div>
+    <div class="step">
+      <div class="sn">2</div>
+      <div class="st">أدخل اسم المرسل <code>AutoCare</code> وبريدك <code>بريدك@gmail.com</code></div>
+    </div>
+    <div class="step">
+      <div class="sn">3</div>
+      <div class="st">ستتلقى إيميل تأكيد — افتحه واضغط <strong>Confirm</strong></div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Configure -->
+  <div class="card">
+    <div class="card-title">⚙️ الخطوة 3 — إدخال الإعدادات</div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Brevo API Key (يبدأ بـ xkeysib-)</label>
+      <input type="text" id="apiKeyInput" placeholder="xkeysib-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"/>
+    </div>
+    <div class="form-group">
+      <label>بريد المرسل (الذي أضفته في Brevo)</label>
+      <input type="email" id="fromEmailInput" placeholder="بريدك@gmail.com"/>
+    </div>
+
+    <button class="btn" onclick="testAndSave()">🔍 اختبار الاتصال وحفظ الإعدادات</button>
+    <div class="result" id="testResult"></div>
+
+    <div class="success-big" id="successSection">
+      <div class="icon">🎉</div>
+      <h3>تم الإعداد بنجاح!</h3>
+      <p>الآن أضف هذه القيم في ملف <code>auth.js</code></p>
+      <div class="code-block" id="codeOutput">
+        <button class="copy-btn" onclick="copyCode()">📋 نسخ</button>
+        <span id="codeText"></span>
+      </div>
+      <button class="btn btn-green" onclick="applyToFile()">✅ تطبيق على الملف مباشرة</button>
+    </div>
+  </div>
+
+  <a href="/" class="back">← العودة للموقع</a>
+</div>
+
+<script>
+async function testAndSave() {
+  const key       = document.getElementById('apiKeyInput').value.trim();
+  const fromEmail = document.getElementById('fromEmailInput').value.trim();
+  const resultEl  = document.getElementById('testResult');
+  resultEl.style.display = 'none';
+
+  if (!key.startsWith('xkeysib-')) {
+    resultEl.style.display = 'block';
+    resultEl.className = 'result err';
+    resultEl.textContent = '❌ المفتاح يجب أن يبدأ بـ xkeysib-';
+    return;
+  }
+  if (!fromEmail.includes('@')) {
+    resultEl.style.display = 'block';
+    resultEl.className = 'result err';
+    resultEl.textContent = '❌ أدخل بريداً إلكترونياً صحيحاً';
+    return;
+  }
+
+  resultEl.style.display = 'block';
+  resultEl.className = 'result';
+  resultEl.style.background = 'rgba(255,165,2,0.1)';
+  resultEl.style.border = '1px solid rgba(255,165,2,0.3)';
+  resultEl.style.color = '#ffa502';
+  resultEl.textContent = '⏳ جاري الاختبار...';
+
+  try {
+    // Test Brevo account
+    const r = await fetch('https://api.brevo.com/v3/account', {
+      headers: { 'api-key': key, 'accept': 'application/json' }
+    });
+    const d = await r.json();
+
+    if (r.ok) {
+      resultEl.className = 'result ok';
+      resultEl.textContent = '✅ تم الاتصال بنجاح! الحساب: ' + d.email;
+
+      // Show code output
+      const code = `// في ملف: public/js/auth.js\nconst BREVO_KEY  = '${key}';\nconst FROM_EMAIL = '${fromEmail}';`;
+      document.getElementById('codeText').textContent = code;
+      document.getElementById('codeOutput').style.paddingTop = '36px';
+      document.getElementById('successSection').style.display = 'block';
+
+      // Save to localStorage for applyToFile
+      localStorage.setItem('brevo_key', key);
+      localStorage.setItem('from_email', fromEmail);
+    } else {
+      resultEl.className = 'result err';
+      resultEl.textContent = '❌ مفتاح خاطئ: ' + (d.message || 'Invalid API key');
+    }
+  } catch(e) {
+    resultEl.className = 'result err';
+    resultEl.textContent = '❌ خطأ في الاتصال: ' + e.message;
+  }
+}
+
+function copyCode() {
+  const text = document.getElementById('codeText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    document.querySelector('.copy-btn').textContent = '✅ تم النسخ';
+    setTimeout(() => document.querySelector('.copy-btn').textContent = '📋 نسخ', 2000);
+  });
+}
+
+function applyToFile() {
+  alert('افتح ملف public/js/auth.js وابحث عن:\n\nconst BREVO_KEY  = \'YOUR_BREVO_API_KEY_HERE\';\nconst FROM_EMAIL = \'noreply@autocare.dz\';\n\nواستبدلها بالقيم التي نسختها.');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AutoCare — لوحة المستخدم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body class="app-layout">
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="sidebar-logo">AutoCare</div><div class="sidebar-role">👤 مستخدم</div></div>
+  <div class="sidebar-user"><div class="avatar" id="sideAvatar">?</div><div><div class="sidebar-user-name" id="sideName">...</div><div class="sidebar-user-email" id="sideEmail">...</div></div></div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">الرئيسية</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">🏠</span>الرئيسية</div>
+    <div class="nav-section-title">سياراتي</div>
+    <div class="nav-item" onclick="showPage('cars')"><span class="nav-icon">🚗</span>سياراتي</div>
+    <div class="nav-item" onclick="showPage('maintenance')"><span class="nav-icon">🔧</span>الصيانة</div>
+    <div class="nav-section-title">الخدمات</div>
+    <div class="nav-item" onclick="showPage('search')"><span class="nav-icon">🔍</span>ابحث عن تقني</div>
+    <div class="nav-section-title">التواصل</div>
+    <div class="nav-item" onclick="showPage('social')"><span class="nav-icon">💬</span>المجتمع</div>
+    <div class="nav-item" onclick="window.location.href='messages.html'"><span class="nav-icon">✉️</span>الرسائل</div>
+    <div class="nav-item" onclick="showPage('notifications')"><span class="nav-icon">🔔</span>الإشعارات<span class="nav-badge" id="notifBadge" style="display:none">0</span></div>
+    <div class="nav-section-title">الحساب</div>
+    <div class="nav-item" onclick="showPage('profile')"><span class="nav-icon">👤</span>حسابي</div>
+  </nav>
+  <div class="sidebar-footer"><button class="logout-btn" onclick="handleLogout()"><span class="nav-icon">🚪</span>تسجيل الخروج</button></div>
+</aside>
+<div class="main-content">
+  <header class="topbar">
+    <div class="topbar-left"><button class="hamburger" onclick="toggleSidebar()">☰</button><h1 class="page-title" id="topbarTitle">الرئيسية</h1></div>
+    <div class="topbar-right">
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀️</button>
+      <div class="topbar-icon-btn" onclick="showPage('notifications')">🔔<span class="notif-dot" id="notifDot" style="display:none"></span></div>
+      <div class="topbar-icon-btn" onclick="showPage('profile')">👤</div>
+    </div>
+  </header>
+  <div class="page-content">
+
+    <!-- DASHBOARD -->
+    <section id="page-dashboard" class="page active">
+      <div class="welcome-banner"><div class="welcome-text"><h2>مرحباً، <span id="wName">...</span> 👋</h2><p>إدارة سياراتك وصيانتها والتواصل مع التقنيين</p></div><span class="welcome-badge">مستخدم نشط ✅</span></div>
+      <div class="stats-grid">
+        <div class="stat-card" onclick="showPage('cars')"><div class="stat-icon">🚗</div><div class="stat-info"><h3 id="stCars">0</h3><p>سياراتي</p><span class="stat-link">إدارة ←</span></div></div>
+        <div class="stat-card" onclick="showPage('maintenance')"><div class="stat-icon">🔧</div><div class="stat-info"><h3 id="stMaint">0</h3><p>سجلات الصيانة</p><span class="stat-link">عرض ←</span></div></div>
+        <div class="stat-card" onclick="showPage('search')"><div class="stat-icon">👨‍🔧</div><div class="stat-info"><h3 id="stTechs">0</h3><p>تقنيون متاحون</p><span class="stat-link">ابحث ←</span></div></div>
+        <div class="stat-card" onclick="showPage('notifications')"><div class="stat-icon">🔔</div><div class="stat-info"><h3 id="stNotifs">0</h3><p>إشعارات جديدة</p><span class="stat-link">عرض ←</span></div></div>
+      </div>
+      <div class="content-grid">
+        <div class="card"><div class="section-title">🚗 سياراتي الأخيرة</div><div id="dashCars"><div class="spinner"></div></div><button class="btn-secondary" style="width:100%;margin-top:10px" onclick="showPage('cars')">عرض الكل ←</button></div>
+        <div class="card"><div class="section-title">🔔 آخر الإشعارات</div><div id="dashNotifs"><div class="spinner"></div></div></div>
+      </div>
+      <div class="card" style="margin-top:18px;display:none" id="upcomingCard">
+        <div class="section-title">⚠️ تنبيهات الصيانة</div>
+        <div id="upcomingMaint"></div>
+      </div>
+    </section>
+
+    <!-- CARS -->
+    <section id="page-cars" class="page" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="section-title">🚗 سياراتي</div>
+        <button class="btn-primary" style="width:auto;padding:10px 20px" onclick="document.getElementById('editCarId').value='';document.getElementById('carModalTitle').textContent='🚗 إضافة سيارة';openModal('addCarModal')">➕ إضافة سيارة</button>
+      </div>
+      <div id="carsList"><div class="spinner"></div></div>
+    </section>
+
+    <!-- MAINTENANCE -->
+    <section id="page-maintenance" class="page" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="section-title">🔧 سجل الصيانة</div>
+        <button class="btn-primary" style="width:auto;padding:10px 20px" onclick="openMaintModal()">➕ إضافة صيانة</button>
+      </div>
+      <div class="filters-bar">
+        <div class="filter-group"><label>السيارة:</label><select class="filter-select" id="maintCarFilter" onchange="filterMaint()"><option value="">كل السيارات</option></select></div>
+        <div class="filter-group"><label>النوع:</label><select class="filter-select" id="maintTypeFilter" onchange="filterMaint()"><option value="">كل الأنواع</option><option>تغيير زيت</option><option>فلتر هواء</option><option>فرامل</option><option>إطارات</option><option>بطارية</option><option>تشخيص</option><option>أخرى</option></select></div>
+      </div>
+      <div id="maintList"><div class="spinner"></div></div>
+    </section>
+
+    <!-- SEARCH — مع فلتر الولاية -->
+    <section id="page-search" class="page" style="display:none">
+      <div class="section-title">🔍 البحث عن تقني</div>
+      <div class="filters-bar" style="flex-wrap:wrap;gap:10px">
+        <div class="filter-group"><label>التخصص:</label><select class="filter-select" id="filterSpec" onchange="filterTechs()"><option value="">الكل</option><option>ميكانيك عام</option><option>كهرباء السيارات</option><option>دهان وهيكل</option><option>إطارات وجنوط</option><option>تكييف السيارة</option><option>ناقل الحركة</option></select></div>
+        <div class="filter-group"><label>الولاية:</label><select class="filter-select" id="filterWilaya" onchange="filterTechs()"><option value="">كل الولايات</option></select></div>
+        <div class="filter-group"><label>التقييم:</label><select class="filter-select" id="filterRat" onchange="filterTechs()"><option value="0">الكل</option><option value="3">3⭐+</option><option value="4">4⭐+</option></select></div>
+        <div class="filter-group"><input type="text" id="searchQ" placeholder="🔍 اسم التقني..." oninput="filterTechs()" style="background:var(--bg-input);border:1.5px solid var(--border-input);border-radius:8px;color:var(--text-primary);padding:7px 12px;font-size:12px;font-family:'Cairo',sans-serif;width:170px"/></div>
+      </div>
+      <div id="techsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:13px;margin-top:14px"><div class="spinner"></div></div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section id="page-notifications" class="page" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="section-title">🔔 الإشعارات</div>
+        <button class="btn-secondary" onclick="markAllRead()">✔️ كل كمقروء</button>
+      </div>
+      <div class="card"><div id="notifList"><div class="spinner"></div></div></div>
+    </section>
+
+    <!-- SOCIAL -->
+    <section id="page-social" class="page" style="display:none">
+      <div class="content-grid" style="grid-template-columns:1fr 280px">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <div class="section-title">🔥 المجتمع</div>
+            <button class="btn-primary" style="width:auto;padding:9px 18px" onclick="openModal('postModal')">➕ منشور</button>
+          </div>
+          <div id="feedList"><div class="spinner"></div></div>
+        </div>
+        <div class="card" style="height:fit-content"><div class="section-title" style="font-size:14px">👥 أنشط الأعضاء</div><div id="activeMembers"><div class="spinner"></div></div></div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="page-profile" class="page" style="display:none">
+      <div class="content-grid" style="grid-template-columns:290px 1fr">
+        <div class="card profile-card">
+          <div class="profile-avatar-lg" id="profAvatar">?</div>
+          <div class="profile-name" id="profName">...</div><div class="profile-role">👤 مستخدم</div>
+          <div class="profile-info" id="profInfo"></div>
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+            <button class="btn-primary" onclick="openEditProfile()">✏️ تعديل الملف</button>
+            <button class="btn-secondary" onclick="openModal('changePassModal')">🔒 تغيير كلمة المرور</button>
+            <button class="btn-danger" style="width:100%" onclick="handleLogout()">🚪 خروج</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:14px">
+            <div class="section-title">📊 إحصائياتي</div>
+            <div class="stats-grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:0">
+              <div class="stat-card"><div class="stat-icon">🚗</div><div class="stat-info"><h3 id="myCarCnt">0</h3><p>سياراتي</p></div></div>
+              <div class="stat-card"><div class="stat-icon">🔧</div><div class="stat-info"><h3 id="myMaintCnt">0</h3><p>سجلات الصيانة</p></div></div>
+              <div class="stat-card"><div class="stat-icon">💬</div><div class="stat-info"><h3 id="myPostCnt">0</h3><p>منشوراتي</p></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<nav class="mobile-bottom-nav">
+  <div class="mobile-nav-items">
+    <div class="mobile-nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">🏠</span>الرئيسية</div>
+    <div class="mobile-nav-item" onclick="showPage('cars')"><span class="nav-icon">🚗</span>سياراتي</div>
+    <div class="mobile-nav-item" onclick="showPage('maintenance')"><span class="nav-icon">🔧</span>الصيانة</div>
+    <div class="mobile-nav-item" onclick="showPage('search')"><span class="nav-icon">🔍</span>بحث</div>
+    <div class="mobile-nav-item" onclick="showPage('profile')"><span class="nav-icon">👤</span>حسابي</div>
+  </div>
+</nav>
+<div id="toast"></div>
+
+<!-- MODAL: إضافة سيارة -->
+<div id="addCarModal" class="modal-overlay" style="display:none" onclick="closeModal('addCarModal')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-header"><h2 class="modal-title" id="carModalTitle">🚗 إضافة سيارة</h2><button class="modal-close" onclick="closeModal('addCarModal')">✕</button></div>
+  <form onsubmit="saveCar(event)">
+    <input type="hidden" id="editCarId"/>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label>الماركة *</label><div class="input-wrap"><span class="input-icon">🏭</span><select id="carBrand" required><option value="">-- اختر --</option><option>Toyota</option><option>Volkswagen</option><option>Renault</option><option>Peugeot</option><option>Hyundai</option><option>Kia</option><option>Ford</option><option>Mercedes-Benz</option><option>BMW</option><option>Audi</option><option>Nissan</option><option>Honda</option><option>Dacia</option><option>Fiat</option><option>Citroën</option><option>Opel</option><option>Seat</option><option>Skoda</option><option>Mitsubishi</option><option>Suzuki</option><option>Mazda</option><option>Chevrolet</option><option>Jeep</option><option>أخرى</option></select></div></div>
+      <div class="form-group"><label>الموديل *</label><div class="input-wrap"><span class="input-icon">🚙</span><input type="text" id="carModel" placeholder="Clio / Corolla..." required/></div></div>
+      <div class="form-group"><label>سنة الصنع *</label><div class="input-wrap"><span class="input-icon">📅</span><select id="carYear" required></select></div></div>
+      <div class="form-group"><label>نوع الوقود</label><div class="input-wrap"><span class="input-icon">⛽</span><select id="carFuel"><option>بنزين</option><option>ديزل</option><option>غاز LPG</option><option>كهربائي</option><option>هايبريد</option></select></div></div>
+      <div class="form-group"><label>ناقل الحركة</label><div class="input-wrap"><span class="input-icon">⚙️</span><select id="carTrans"><option>يدوي</option><option>أوتوماتيك</option></select></div></div>
+      <div class="form-group"><label>اللون</label><div class="input-wrap"><span class="input-icon">🎨</span><select id="carColor"><option>أبيض</option><option>أسود</option><option>رمادي</option><option>فضي</option><option>أحمر</option><option>أزرق</option><option>بيج</option><option>بني</option><option>أخضر</option></select></div></div>
+      <div class="form-group"><label>رقم اللوحة</label><div class="input-wrap"><span class="input-icon">🔢</span><input type="text" id="carPlate" placeholder="123-456-25"/></div></div>
+      <div class="form-group"><label>الكيلومترات</label><div class="input-wrap"><span class="input-icon">🛣️</span><input type="number" id="carMileage" placeholder="75000" min="0"/></div></div>
+    </div>
+    <div class="form-group"><label>ملاحظات</label><div class="input-wrap"><textarea id="carNotes" placeholder="معلومات إضافية..." rows="2"></textarea></div></div>
+    <div class="error-msg" id="carError"></div>
+    <button type="submit" class="btn-primary">💾 حفظ السيارة</button>
+  </form>
+</div></div>
+
+<!-- MODAL: إضافة صيانة -->
+<div id="maintModal" class="modal-overlay" style="display:none" onclick="closeModal('maintModal')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-header"><h2 class="modal-title" id="maintModalTitle">🔧 إضافة صيانة</h2><button class="modal-close" onclick="closeModal('maintModal')">✕</button></div>
+  <form onsubmit="saveMaint(event)">
+    <input type="hidden" id="editMaintId"/>
+    <div class="form-group"><label>السيارة *</label><div class="input-wrap"><span class="input-icon">🚗</span><select id="maintCarId" required><option value="">-- اختر سيارة --</option></select></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label>نوع الصيانة *</label><div class="input-wrap"><span class="input-icon">🔧</span><select id="maintType" required><option value="">-- اختر --</option><option>تغيير زيت</option><option>فلتر هواء</option><option>فلتر زيت</option><option>فرامل</option><option>إطارات</option><option>بطارية</option><option>تشخيص إلكتروني</option><option>تبريد وتكييف</option><option>ناقل حركة</option><option>كهرباء</option><option>أخرى</option></select></div></div>
+      <div class="form-group"><label>تاريخ الصيانة *</label><div class="input-wrap"><span class="input-icon">📅</span><input type="date" id="maintDate" required oninput="calcNext()"/></div></div>
+      <div class="form-group"><label>الفترة الدورية</label><div class="input-wrap"><span class="input-icon">🔄</span><select id="maintInterval" onchange="calcNext()"><option value="">غير محدد</option><option value="1">كل شهر</option><option value="3">كل 3 أشهر</option><option value="6">كل 6 أشهر</option><option value="12">كل سنة</option><option value="24">كل سنتين</option></select></div></div>
+      <div class="form-group"><label>تاريخ الصيانة التالية</label><div class="input-wrap"><span class="input-icon">⏰</span><input type="date" id="maintNextDate"/></div></div>
+      <div class="form-group"><label>الكيلومترات</label><div class="input-wrap"><span class="input-icon">🛣️</span><input type="number" id="maintMileage" placeholder="75000" min="0"/></div></div>
+      <div class="form-group"><label>الكيلومترات التالية</label><div class="input-wrap"><span class="input-icon">📍</span><input type="number" id="maintNextMileage" placeholder="80000" min="0"/></div></div>
+      <div class="form-group"><label>التكلفة (DA)</label><div class="input-wrap"><span class="input-icon">💰</span><input type="number" id="maintCost" placeholder="3500" min="0"/></div></div>
+      <div class="form-group"><label>التقني / الورشة</label><div class="input-wrap"><span class="input-icon">👨‍🔧</span><input type="text" id="maintTechName" placeholder="اسم التقني..."/></div></div>
+    </div>
+    <div id="nextDateInfo" style="display:none;padding:8px 12px;background:rgba(0,208,132,.08);border:1px solid rgba(0,208,132,.2);border-radius:8px;font-size:12px;color:var(--success);margin-bottom:10px"></div>
+    <div class="form-group"><label>ملاحظات</label><div class="input-wrap"><textarea id="maintNotes" placeholder="تفاصيل إضافية..." rows="2"></textarea></div></div>
+    <div class="error-msg" id="maintError"></div>
+    <button type="submit" class="btn-primary">💾 حفظ الصيانة</button>
+  </form>
+</div></div>
+
+<!-- MODAL: ملف التقني -->
+<div id="techModal" class="modal-overlay" style="display:none" onclick="closeModal('techModal')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-header"><h2 class="modal-title">👨‍🔧 ملف التقني</h2><button class="modal-close" onclick="closeModal('techModal')">✕</button></div>
+  <div id="techContent"></div>
+</div></div>
+
+<!-- MODAL: تقييم -->
+<div id="rateModal" class="modal-overlay" style="display:none" onclick="closeModal('rateModal')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-header"><h2 class="modal-title">⭐ تقييم التقني</h2><button class="modal-close" onclick="closeModal('rateModal')">✕</button></div>
+  <input type="hidden" id="rateTechId"/>
+  <div style="text-align:center;margin:12px 0 18px">
+    <div id="starSelector" style="font-size:38px;display:flex;gap:6px;justify-content:center;cursor:pointer">
+      <span class="star" onclick="selectedRating=1;document.querySelectorAll('#starSelector .star').forEach((s,i)=>s.textContent=i<1?'⭐':'☆')">☆</span>
+      <span class="star" onclick="selectedRating=2;document.querySelectorAll('#starSelector .star').forEach((s,i)=>s.textContent=i<2?'⭐':'☆')">☆</span>
+      <span class="star" onclick="selectedRating=3;document.querySelectorAll('#starSelector .star').forEach((s,i)=>s.textContent=i<3?'⭐':'☆')">☆</span>
+      <span class="star" onclick="selectedRating=4;document.querySelectorAll('#starSelector .star').forEach((s,i)=>s.textContent=i<4?'⭐':'☆')">☆</span>
+      <span class="star" onclick="selectedRating=5;document.querySelectorAll('#starSelector .star').forEach((s,i)=>s.textContent=i<5?'⭐':'☆')">☆</span>
+    </div>
+  </div>
+  <div class="form-group"><label>تعليقك</label><div class="input-wrap"><textarea id="rateComment" placeholder="شارك تجربتك..." rows="3"></textarea></div></div>
+  <div class="error-msg" id="rateErr"></div>
+  <button class="btn-primary" onclick="submitRating()">إرسال التقييم ⭐</button>
+</div></div>
+
+<!-- MODAL: منشور -->
+<div id="postModal" class="modal-overlay" style="display:none" onclick="closeModal('postModal')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-header"><h2 class="modal-title">✍️ منشور جديد</h2><button class="modal-close" onclick="closeModal('postModal')">✕</button></div>
+  <form onsubmit="submitPost(event)">
+    <div class="form-group"><div class="input-wrap"><textarea id="postContent" placeholder="اطرح سؤالاً أو شارك تجربتك..." rows="4" required></textarea></div></div>
+    <div class="form-group"><label>صورة (رابط URL)</label><div class="input-wrap"><span class="input-icon">📸</span><input type="url" id="postImage" placeholder="https://..."/></div></div>
+    <div class="error-msg" id="postErr"></div>
+    <button type="submit" class="btn-primary">نشر 🚀</button>
+  </form>
+</div></div>
+
+<!-- MODAL: تعليقات (FIXED) -->
+<div id="commentsModal" class="modal-overlay" style="display:none" onclick="closeModal('commentsModal')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-header"><h2 class="modal-title">💬 التعليقات</h2><button class="modal-close" onclick="closeModal('commentsModal')">✕</button></div>
+  <div id="commentsList" style="max-height:260px;overflow-y:auto;margin-bottom:14px"></div>
+  <form onsubmit="submitComment(event)">
+    <input type="hidden" id="commentPostId"/>
+    <div class="input-wrap" style="margin-bottom:10px"><textarea id="commentInput" placeholder="أضف تعليقاً..." rows="2" required></textarea></div>
+    <button type="submit" class="btn-primary">إرسال 💬</button>
+  </form>
+</div></div>
+
+<!-- MODAL: تعديل الملف -->
+<div id="editProfileModal" class="modal-overlay" style="display:none" onclick="closeModal('editProfileModal')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-header"><h2 class="modal-title">✏️ تعديل الملف</h2><button class="modal-close" onclick="closeModal('editProfileModal')">✕</button></div>
+  <form onsubmit="saveProfile(event)">
+    <div class="form-group"><label>الاسم</label><div class="input-wrap"><span class="input-icon">👤</span><input type="text" id="editNameInp" required/></div></div>
+    <div class="form-group"><label>الهاتف</label><div class="input-wrap"><span class="input-icon">📞</span><input type="tel" id="editPhoneInp"/></div></div>
+    <div class="error-msg" id="editProfErr"></div>
+    <button type="submit" class="btn-primary">حفظ ✅</button>
+  </form>
+</div></div>
+
+<!-- MODAL: تغيير كلمة المرور -->
+<div id="changePassModal" class="modal-overlay" style="display:none" onclick="closeModal('changePassModal')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-header"><h2 class="modal-title">🔒 تغيير كلمة المرور</h2><button class="modal-close" onclick="closeModal('changePassModal')">✕</button></div>
+  <form onsubmit="changePassword(event)">
+    <div class="form-group"><label>كلمة المرور الحالية</label><div class="input-wrap"><span class="input-icon">🔒</span><input type="password" id="curPass" required/></div></div>
+    <div class="form-group"><label>كلمة المرور الجديدة</label><div class="input-wrap"><span class="input-icon">🔑</span><input type="password" id="newPass" minlength="6" required/></div></div>
+    <div class="error-msg" id="passErr"></div>
+    <button type="submit" class="btn-primary">تغيير 🔒</button>
+  </form>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/dashboard.js"></script>
+<script src="../js/user-dashboard.js"></script>
+</body></html>

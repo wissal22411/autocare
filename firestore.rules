@@ -1,0 +1,177 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ══════════════════════════════════════════
+    //  HELPER FUNCTIONS
+    // ══════════════════════════════════════════
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function isOwner(userId) {
+      return isAuth() && uid() == userId;
+    }
+
+    // جلب دور المستخدم من Firestore
+    function getRole() {
+      return get(/databases/$(database)/documents/users/$(uid())).data.role;
+    }
+
+    function isAdmin() {
+      return isAuth() && getRole() == 'admin';
+    }
+
+    function isTech() {
+      return isAuth() && getRole() == 'technician';
+    }
+
+    function isUser() {
+      return isAuth() && getRole() == 'user';
+    }
+
+    // ══════════════════════════════════════════
+    //  USERS — المستخدمون
+    // ══════════════════════════════════════════
+    match /users/{userId} {
+      // أي مستخدم مسجّل يقرأ أي ملف مستخدم (مطلوب لـ getRole())
+      allow read: if isAuth();
+      // إنشاء: فقط صاحب الحساب
+      allow create: if isAuth() && isOwner(userId);
+      // تعديل: صاحب الحساب أو الأدمن
+      allow update: if isAuth() && (isOwner(userId) || isAdmin());
+      // حذف: الأدمن فقط
+      allow delete: if isAdmin();
+    }
+
+    // ══════════════════════════════════════════
+    //  TECHNICIANS — التقنيون
+    // ══════════════════════════════════════════
+    match /technicians/{techId} {
+      // القراءة: أي شخص (لعرض التقنيين للمستخدمين والأدمن)
+      allow read: if true;
+      // إنشاء: أي مستخدم مسجّل (عند التسجيل كتقني)
+      allow create: if isAuth();
+      // تعديل: صاحب الملف أو الأدمن
+      allow update: if isAuth() && (isOwner(techId) || isAdmin());
+      // حذف: الأدمن فقط
+      allow delete: if isAdmin();
+    }
+
+    // ══════════════════════════════════════════
+    //  CARS — السيارات
+    // ══════════════════════════════════════════
+    match /cars/{carId} {
+      // القراءة والتعديل والحذف: صاحب السيارة أو الأدمن
+      allow read: if isAuth() && (resource.data.userId == uid() || isAdmin());
+      allow create: if isAuth();
+      allow update: if isAuth() && (resource.data.userId == uid() || isAdmin());
+      allow delete: if isAuth() && (resource.data.userId == uid() || isAdmin());
+    }
+
+    // ══════════════════════════════════════════
+    //  MAINTENANCE — الصيانة
+    // ══════════════════════════════════════════
+    match /maintenance/{id} {
+      allow read: if isAuth() && (resource.data.userId == uid() || isAdmin());
+      allow create: if isAuth();
+      allow update: if isAuth() && (resource.data.userId == uid() || isAdmin());
+      allow delete: if isAuth() && (resource.data.userId == uid() || isAdmin());
+    }
+
+    // ══════════════════════════════════════════
+    //  SERVICES — خدمات التقنيين
+    // ══════════════════════════════════════════
+    match /services/{id} {
+      // الكل يقرأ الخدمات
+      allow read: if true;
+      // التقني ينشئ خدماته
+      allow create: if isAuth();
+      // صاحب الخدمة أو الأدمن يعدّل أو يحذف
+      allow update: if isAuth() && (resource.data.technicianId == uid() || isAdmin());
+      allow delete: if isAuth() && (resource.data.technicianId == uid() || isAdmin());
+    }
+
+    // ══════════════════════════════════════════
+    //  RATINGS — التقييمات
+    // ══════════════════════════════════════════
+    match /ratings/{id} {
+      allow read: if true;
+      allow create: if isAuth();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ══════════════════════════════════════════
+    //  NOTIFICATIONS — الإشعارات
+    // ══════════════════════════════════════════
+    match /notifications/{id} {
+      // المستخدم يقرأ إشعاراته فقط، الأدمن يقرأ الكل
+      allow read: if isAuth() && (resource.data.userId == uid() || isAdmin());
+      // أي مستخدم ينشئ إشعار
+      allow create: if isAuth();
+      // صاحب الإشعار أو الأدمن يعدّل (لتغيير read=true)
+      allow update: if isAuth() && (resource.data.userId == uid() || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // ══════════════════════════════════════════
+    //  POSTS — المنشورات
+    // ══════════════════════════════════════════
+    match /posts/{postId} {
+      allow read: if true;
+      allow create: if isAuth();
+      allow update: if isAuth() && (resource.data.authorId == uid() || isAdmin());
+      allow delete: if isAuth() && (resource.data.authorId == uid() || isAdmin());
+
+      // Likes داخل المنشور
+      match /likes/{likeId} {
+        allow read: if true;
+        allow write: if isAuth() && isOwner(likeId);
+      }
+    }
+
+    // ══════════════════════════════════════════
+    //  COMMENTS — التعليقات
+    // ══════════════════════════════════════════
+    match /comments/{id} {
+      allow read: if true;
+      allow create: if isAuth();
+      allow delete: if isAuth() && (resource.data.authorId == uid() || isAdmin());
+      allow update: if isAdmin();
+    }
+
+    // ══════════════════════════════════════════
+    //  CONVERSATIONS — المحادثات (الرسائل)
+    // ══════════════════════════════════════════
+    match /conversations/{convId} {
+      allow read, write: if isAuth();
+
+      match /messages/{msgId} {
+        allow read, create, update: if isAuth();
+      }
+    }
+
+    // ══════════════════════════════════════════
+    //  MAIL — إيميلات Brevo
+    // ══════════════════════════════════════════
+    match /mail/{id} {
+      allow create: if isAuth();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ══════════════════════════════════════════
+    //  SCHEDULED NOTIFICATIONS — تذكيرات مجدولة
+    // ══════════════════════════════════════════
+    match /scheduledNotifications/{id} {
+      allow read, create: if isAuth();
+      allow update, delete: if isAdmin();
+    }
+
+  }
+}

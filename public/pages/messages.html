@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AutoCare — الرسائل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/messages.css">
+</head>
+<body>
+
+<div id="messagesApp" class="messages-layout">
+
+  <!-- Conversations List -->
+  <div class="conversations-panel" id="conversationsPanel">
+    <div class="conv-header">
+      <h2>💬 الرسائل</h2>
+      <div class="conv-search">
+        <input type="text" placeholder="🔍 بحث..." id="convSearch" oninput="filterConvs()"/>
+      </div>
+    </div>
+    <div id="convList" class="conv-list">
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- Chat Window -->
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-empty" id="chatEmpty">
+      <div style="font-size:64px; margin-bottom:16px">💬</div>
+      <h3>اختر محادثة</h3>
+      <p>اختر شخصاً من القائمة لبدء المحادثة</p>
+    </div>
+
+    <!-- Active Chat -->
+    <div id="activeChat" style="display:none; height:100%; display:none; flex-direction:column">
+      <div class="chat-topbar">
+        <button class="btn-icon" onclick="closeChat()" id="backBtn" style="display:none">← رجوع</button>
+        <div class="chat-user-info">
+          <div class="avatar" id="chatAvatar">?</div>
+          <div>
+            <div id="chatUserName" style="font-weight:800; font-size:15px">...</div>
+            <div id="chatUserRole" style="font-size:12px; color:var(--primary)"></div>
+          </div>
+        </div>
+        <div style="margin-right:auto; display:flex; gap:8px">
+          <button class="btn-icon" onclick="callUser()">📞 اتصال</button>
+        </div>
+      </div>
+
+      <div class="messages-area" id="messagesArea">
+        <div class="spinner"></div>
+      </div>
+
+      <div class="chat-input-bar">
+        <input type="text" id="msgInput" placeholder="اكتب رسالة..." 
+               onkeypress="if(event.key==='Enter') sendMessage()"/>
+        <button class="send-btn" onclick="sendMessage()">📤</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/messages.js"></script>
+</body>
+</html>

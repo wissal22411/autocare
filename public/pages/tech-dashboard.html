@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AutoCare — لوحة التقني</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body class="app-layout">
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="sidebar-logo">AutoCare</div><div class="sidebar-role">👨‍🔧 تقني</div></div>
+  <div class="sidebar-user"><div class="avatar" id="sideAvatar">?</div><div><div class="sidebar-user-name" id="sideName">...</div><div class="sidebar-user-email" id="sideEmail">...</div></div></div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">الرئيسية</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">🏠</span>الرئيسية</div>
+    <div class="nav-section-title">العمل</div>
+    <div class="nav-item" onclick="showPage('services')"><span class="nav-icon">🛠</span>خدماتي</div>
+    <div class="nav-item" onclick="showPage('ratings')"><span class="nav-icon">⭐</span>التقييمات</div>
+    <div class="nav-section-title">التواصل</div>
+    <div class="nav-item" onclick="window.location.href='messages.html'"><span class="nav-icon">✉️</span>الرسائل</div>
+    <div class="nav-item" onclick="showPage('notifications')"><span class="nav-icon">🔔</span>الإشعارات<span class="nav-badge" id="notifBadge" style="display:none">0</span></div>
+    <div class="nav-section-title">الحساب</div>
+    <div class="nav-item" onclick="showPage('profile')"><span class="nav-icon">👤</span>حسابي</div>
+  </nav>
+  <div class="sidebar-footer"><button class="logout-btn" onclick="handleLogout()"><span class="nav-icon">🚪</span>تسجيل الخروج</button></div>
+</aside>
+<div class="main-content">
+  <header class="topbar">
+    <div class="topbar-left"><button class="hamburger" onclick="toggleSidebar()">☰</button><h1 class="page-title" id="topbarTitle">الرئيسية</h1></div>
+    <div class="topbar-right">
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀️</button>
+      <div class="topbar-icon-btn" onclick="showPage('notifications')">🔔<span class="notif-dot" id="notifDot" style="display:none"></span></div>
+    </div>
+  </header>
+  <div class="page-content">
+
+    <!-- DASHBOARD -->
+    <section id="page-dashboard" class="page active">
+      <div class="welcome-banner">
+        <div class="welcome-text"><h2>أهلاً، <span id="wName">...</span> 👨‍🔧</h2><p>إدارة خدماتك وتقييماتك</p></div>
+        <span class="welcome-badge" id="verBadge" style="background:var(--warning)">⏳ قيد التحقق</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card" onclick="showPage('services')"><div class="stat-icon">🛠</div><div class="stat-info"><h3 id="stSvcs">0</h3><p>خدماتي</p><span class="stat-link">إدارة ←</span></div></div>
+        <div class="stat-card" onclick="showPage('ratings')"><div class="stat-icon">⭐</div><div class="stat-info"><h3 id="stRating">—</h3><p>التقييم</p><span class="stat-link">عرض ←</span></div></div>
+        <div class="stat-card" onclick="showPage('notifications')"><div class="stat-icon">🔔</div><div class="stat-info"><h3 id="stNotifs">0</h3><p>إشعارات جديدة</p></div></div>
+      </div>
+      <div class="content-grid">
+        <div class="card"><div class="section-title">🛠 آخر الخدمات</div><div id="dashSvcs"><div class="spinner"></div></div></div>
+        <div class="card"><div class="section-title">⭐ آخر التقييمات</div><div id="dashRatings"><div class="spinner"></div></div></div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="page-services" class="page" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="section-title">🛠 خدماتي</div>
+        <button class="btn-primary" style="width:auto;padding:10px 20px" onclick="openServiceModal()">➕ إضافة خدمة</button>
+      </div>
+      <div id="servicesList"><div class="spinner"></div></div>
+    </section>
+
+    <!-- RATINGS -->
+    <section id="page-ratings" class="page" style="display:none">
+      <div class="section-title">⭐ التقييمات</div>
+      <div class="content-grid">
+        <div class="card" style="text-align:center;padding:32px">
+          <div style="font-size:56px;font-weight:900;color:var(--primary)" id="avgRatingBig">—</div>
+          <div id="starsDisplay" style="margin:8px 0;font-size:20px"></div>
+          <div style="font-size:12px;color:var(--text-muted)" id="totalRatings">0 تقييم</div>
+        </div>
+        <div class="card"><div class="section-title" style="font-size:14px">توزيع التقييمات</div><div id="ratingsBreakdown"></div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><div class="section-title">💬 التعليقات</div><div id="ratingsList"><div class="spinner"></div></div></div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section id="page-notifications" class="page" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="section-title">🔔 الإشعارات</div>
+        <button class="btn-secondary" onclick="markAllReadTech()">✔️ كل كمقروء</button>
+      </div>
+      <div class="card"><div id="notifList"><div class="spinner"></div></div></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="page-profile" class="page" style="display:none">
+      <div class="content-grid" style="grid-template-columns:290px 1fr">
+        <div class="card profile-card">
+          <div class="profile-avatar-lg" id="profAvatar">?</div>
+          <div class="profile-name" id="profName">...</div><div class="profile-role">👨‍🔧 تقني</div>
+          <div class="profile-info" id="profInfo"></div>
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+            <button class="btn-primary" onclick="openModal('editTechModal')">✏️ تعديل الملف</button>
+            <button class="btn-secondary" onclick="openModal('changePassModal')">🔒 تغيير كلمة المرور</button>
+            <button class="btn-danger" style="width:100%" onclick="handleLogout()">🚪 خروج</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">📊 إحصائياتي</div>
+          <div class="stats-grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:0">
+            <div class="stat-card"><div class="stat-icon">🛠</div><div class="stat-info"><h3 id="profSvcs">0</h3><p>خدماتي</p></div></div>
+            <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-info"><h3 id="profRating">—</h3><p>التقييم</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<nav class="mobile-bottom-nav">
+  <div class="mobile-nav-items">
+    <div class="mobile-nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">🏠</span>الرئيسية</div>
+    <div class="mobile-nav-item" onclick="showPage('services')"><span class="nav-icon">🛠</span>خدماتي</div>
+    <div class="mobile-nav-item" onclick="showPage('ratings')"><span class="nav-icon">⭐</span>التقييمات</div>
+    <div class="mobile-nav-item" onclick="window.location.href='messages.html'"><span class="nav-icon">✉️</span>الرسائل</div>
+    <div class="mobile-nav-item" onclick="showPage('profile')"><span class="nav-icon">👤</span>حسابي</div>
+  </div>
+</nav>
+<div id="toast"></div>
+
+<!-- MODAL: إضافة/تعديل خدمة -->
+<div id="serviceModal" class="modal-overlay" style="display:none" onclick="closeModal('serviceModal')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-header"><h2 class="modal-title" id="svcModalTitle">➕ إضافة خدمة</h2><button class="modal-close" onclick="closeModal('serviceModal')">✕</button></div>
+  <form onsubmit="saveService(event)">
+    <input type="hidden" id="editSvcId"/>
+    <div class="form-group"><label>اسم الخدمة *</label><div class="input-wrap"><span class="input-icon">🔧</span><input type="text" id="svcName" placeholder="مثال: إصلاح المحرك" required/></div></div>
+    <div class="form-group"><label>السعر (DA) *</label><div class="input-wrap"><span class="input-icon">💰</span><input type="number" id="svcPrice" placeholder="5000" min="0" required/></div></div>
+    <div class="form-group"><label>الوصف</label><div class="input-wrap"><textarea id="svcDesc" placeholder="وصف الخدمة..." rows="3"></textarea></div></div>
+    <div class="error-msg" id="svcError"></div>
+    <button type="submit" class="btn-primary">💾 حفظ الخدمة</button>
+  </form>
+</div></div>
+
+<!-- MODAL: تعديل الملف (FIXED) -->
+<div id="editTechModal" class="modal-overlay" style="display:none" onclick="closeModal('editTechModal')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-header"><h2 class="modal-title">✏️ تعديل الملف الشخصي</h2><button class="modal-close" onclick="closeModal('editTechModal')">✕</button></div>
+  <form onsubmit="saveTechProfile(event)">
+    <div class="form-group"><label>الاسم الكامل *</label><div class="input-wrap"><span class="input-icon">👤</span><input type="text" id="techEditName" required/></div></div>
+    <div class="form-group"><label>رقم الهاتف</label><div class="input-wrap"><span class="input-icon">📞</span><input type="tel" id="techEditPhone" placeholder="0550000000"/></div></div>
+    <div class="form-group"><label>التخصص</label><div class="input-wrap"><span class="input-icon">🔧</span>
+      <select id="techEditSpec">
+        <option>ميكانيك عام</option><option>كهرباء السيارات</option>
+        <option>دهان وهيكل</option><option>إطارات وجنوط</option>
+        <option>تكييف السيارة</option><option>ناقل الحركة</option>
+      </select>
+    </div></div>
+    <div class="form-group"><label>الموقع / الولاية</label><div class="input-wrap"><span class="input-icon">📍</span><input type="text" id="techEditCity" placeholder="مثال: سطيف"/></div></div>
+    <div class="error-msg" id="techProfErr"></div>
+    <button type="submit" class="btn-primary">💾 حفظ التعديلات</button>
+  </form>
+</div></div>
+
+<!-- MODAL: تغيير كلمة المرور -->
+<div id="changePassModal" class="modal-overlay" style="display:none" onclick="closeModal('changePassModal')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-header"><h2 class="modal-title">🔒 تغيير كلمة المرور</h2><button class="modal-close" onclick="closeModal('changePassModal')">✕</button></div>
+  <form onsubmit="changeTechPass(event)">
+    <div class="form-group"><label>كلمة المرور الحالية</label><div class="input-wrap"><span class="input-icon">🔒</span><input type="password" id="curPass" required/></div></div>
+    <div class="form-group"><label>كلمة المرور الجديدة</label><div class="input-wrap"><span class="input-icon">🔑</span><input type="password" id="newPass" minlength="6" required/></div></div>
+    <div class="error-msg" id="passErr"></div>
+    <button type="submit" class="btn-primary">تغيير 🔒</button>
+  </form>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/dashboard.js"></script>
+<script src="../js/tech-dashboard.js"></script>
+</body></html>

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>AutoCare — دليل الإعداد الكامل</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Cairo',sans-serif;background:#0a0a1f;color:#fff;direction:rtl;}
+    
+    /* NAV */
+    .nav{position:sticky;top:0;background:rgba(10,10,31,.95);border-bottom:1px solid rgba(255,107,0,.2);backdrop-filter:blur(20px);z-index:100;padding:0 20px;}
+    .nav-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px;}
+    .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;background:linear-gradient(135deg,#FF6B00,#FFa040);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .nav-steps{display:flex;gap:4px;}
+    .ns{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;color:rgba(255,255,255,.5);border:none;background:transparent;font-family:'Cairo',sans-serif;transition:all .2s;}
+    .ns.active{background:rgba(255,107,0,.15);color:#FF6B00;}
+    .ns.done{color:#00d084;}
+    
+    /* PROGRESS BAR */
+    .progress-wrap{background:rgba(255,255,255,.05);height:4px;}
+    .progress-bar{height:4px;background:linear-gradient(90deg,#FF6B00,#FFa040);transition:width .5s ease;}
+    
+    /* LAYOUT */
+    .layout{max-width:960px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:0;min-height:calc(100vh - 64px);}
+    
+    /* SIDEBAR */
+    .sidebar{border-left:1px solid rgba(255,255,255,.06);padding:24px 16px;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;}
+    .sidebar-title{font-size:11px;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;}
+    .side-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;color:rgba(255,255,255,.5);transition:all .2s;margin-bottom:3px;}
+    .side-item:hover{background:rgba(255,107,0,.07);color:#fff;}
+    .side-item.active{background:rgba(255,107,0,.12);color:#FF6B00;border-right:3px solid #FF6B00;}
+    .side-item.done{color:#00d084;}
+    .side-num{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;flex-shrink:0;}
+    .side-item.active .side-num{background:#FF6B00;color:#fff;}
+    .side-item.done .side-num{background:#00d084;color:#fff;}
+    
+    /* CONTENT */
+    .content{padding:32px 36px 60px;}
+    
+    /* STEP PAGE */
+    .step-page{display:none;animation:fadeIn .4s ease;}
+    .step-page.active{display:block;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    
+    .step-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,107,0,.12);border:1px solid rgba(255,107,0,.25);border-radius:99px;padding:6px 16px;font-size:12px;font-weight:700;color:#FF6B00;margin-bottom:16px;}
+    h1{font-size:28px;font-weight:900;margin-bottom:8px;}
+    .desc{color:rgba(255,255,255,.55);font-size:14px;line-height:1.8;margin-bottom:28px;}
+    
+    /* INSTRUCTION CARD */
+    .instr{display:flex;gap:14px;padding:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;margin-bottom:10px;transition:border-color .2s;}
+    .instr:hover{border-color:rgba(255,107,0,.25);}
+    .instr-num{width:30px;height:30px;border-radius:50%;background:#FF6B00;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0;margin-top:2px;}
+    .instr-body{flex:1;}
+    .instr-title{font-size:14px;font-weight:700;margin-bottom:4px;}
+    .instr-text{font-size:13px;color:rgba(255,255,255,.6);line-height:1.8;}
+    .instr-text a{color:#FF6B00;text-decoration:none;}
+    .instr-text a:hover{text-decoration:underline;}
+    .instr-text code{background:rgba(255,107,0,.15);color:#FFa040;padding:2px 8px;border-radius:5px;font-family:monospace;font-size:12px;}
+    .instr-text strong{color:#fff;}
+    
+    /* CODE BLOCK */
+    .code-block{background:#0d1117;border:1px solid rgba(255,107,0,.2);border-radius:12px;padding:18px;margin:12px 0;position:relative;overflow-x:auto;}
+    .code-block pre{font-family:'Courier New',monospace;font-size:13px;line-height:1.8;color:#e6edf3;direction:ltr;text-align:left;white-space:pre-wrap;}
+    .code-block .c{color:#8b949e;} .code-block .s{color:#a5d6ff;} .code-block .k{color:#ff7b72;} .code-block .v{color:#79c0ff;}
+    .copy-btn{position:absolute;top:10px;left:10px;background:rgba(255,107,0,.15);border:1px solid rgba(255,107,0,.3);color:#FF6B00;padding:4px 12px;border-radius:6px;font-size:11px;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s;}
+    .copy-btn:hover{background:rgba(255,107,0,.25);}
+    
+    /* ALERT BOXES */
+    .alert{display:flex;gap:12px;padding:14px 18px;border-radius:12px;font-size:13px;line-height:1.7;margin:14px 0;}
+    .alert-warn{background:rgba(255,165,2,.08);border:1px solid rgba(255,165,2,.25);color:#ffa502;}
+    .alert-info{background:rgba(84,160,255,.08);border:1px solid rgba(84,160,255,.25);color:#54a0ff;}
+    .alert-ok  {background:rgba(0,208,132,.08);border:1px solid rgba(0,208,132,.25);color:#00d084;}
+    .alert-err {background:rgba(255,71,87,.08);border:1px solid rgba(255,71,87,.25);color:#ff4757;}
+    .alert-icon{font-size:20px;flex-shrink:0;margin-top:1px;}
+    
+    /* CHECKLIST */
+    .checklist{margin:16px 0;}
+    .check-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.06);margin-bottom:8px;cursor:pointer;transition:all .2s;font-size:13px;font-weight:600;}
+    .check-item:hover{border-color:rgba(255,107,0,.25);background:rgba(255,107,0,.04);}
+    .check-item.done{background:rgba(0,208,132,.06);border-color:rgba(0,208,132,.25);color:#00d084;}
+    .check-box{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;transition:all .2s;}
+    .check-item.done .check-box{background:#00d084;border-color:#00d084;}
+    
+    /* NAV BUTTONS */
+    .step-nav{display:flex;justify-content:space-between;margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,.06);}
+    .btn{padding:12px 28px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;border:none;transition:all .3s;}
+    .btn-main{background:linear-gradient(135deg,#FF6B00,#cc5500);color:#fff;box-shadow:0 4px 18px rgba(255,107,0,.3);}
+    .btn-main:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,107,0,.35);}
+    .btn-back{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.7);}
+    .btn-back:hover{background:rgba(255,255,255,.1);color:#fff;}
+    
+    /* SUCCESS PAGE */
+    .success-hero{text-align:center;padding:40px 20px;}
+    .success-icon{font-size:80px;margin-bottom:20px;animation:bounce 1s ease;}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+    .success-title{font-size:32px;font-weight:900;color:#00d084;margin-bottom:12px;}
+    .success-sub{font-size:15px;color:rgba(255,255,255,.55);line-height:1.8;margin-bottom:32px;}
+    .links-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:500px;margin:0 auto;}
+    .link-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,107,0,.2);border-radius:14px;padding:18px;text-align:center;text-decoration:none;color:inherit;transition:all .3s;cursor:pointer;}
+    .link-card:hover{border-color:#FF6B00;transform:translateY(-3px);box-shadow:0 8px 24px rgba(255,107,0,.2);}
+    .link-card .icon{font-size:30px;margin-bottom:8px;}
+    .link-card .title{font-size:13px;font-weight:700;}
+    .link-card .url{font-size:11px;color:rgba(255,255,255,.35);margin-top:3px;font-family:monospace;}
+    
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      .layout{grid-template-columns:1fr;}
+      .sidebar{display:none;}
+      .content{padding:20px 16px 50px;}
+      .links-grid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">🔧 AutoCare</div>
+    <div class="nav-steps">
+      <button class="ns active" onclick="goTo(1)">1.Node.js</button>
+      <button class="ns" onclick="goTo(2)">2.Firebase</button>
+      <button class="ns" onclick="goTo(3)">3.Brevo</button>
+      <button class="ns" onclick="goTo(4)">4.إعداد</button>
+      <button class="ns" onclick="goTo(5)">5.تشغيل</button>
+      <button class="ns" onclick="goTo(6)">6.Admin</button>
+      <button class="ns" onclick="goTo(7)">✅ جاهز!</button>
+    </div>
+  </div>
+</nav>
+<div class="progress-wrap"><div class="progress-bar" id="progBar" style="width:14%"></div></div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-title">خطوات الإعداد</div>
+    <div class="side-item active" onclick="goTo(1)" id="si1">
+      <div class="side-num">1</div><span>تثبيت Node.js</span>
+    </div>
+    <div class="side-item" onclick="goTo(2)" id="si2">
+      <div class="side-num">2</div><span>إعداد Firebase</span>
+    </div>
+    <div class="side-item" onclick="goTo(3)" id="si3">
+      <div class="side-num">3</div><span>Brevo للإيميل</span>
+    </div>
+    <div class="side-item" onclick="goTo(4)" id="si4">
+      <div class="side-num">4</div><span>ملف .env</span>
+    </div>
+    <div class="side-item" onclick="goTo(5)" id="si5">
+      <div class="side-num">5</div><span>تشغيل الموقع</span>
+    </div>
+    <div class="side-item" onclick="goTo(6)" id="si6">
+      <div class="side-num">6</div><span>حساب الأدمن</span>
+    </div>
+    <div class="side-item" onclick="goTo(7)" id="si7">
+      <div class="side-num">✓</div><span>اكتمل الإعداد!</span>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- ══════════════════ STEP 1: Node.js ══════════════════ -->
+    <div class="step-page active" id="page1">
+      <div class="step-badge">⬡ الخطوة 1 من 6</div>
+      <h1>تثبيت Node.js</h1>
+      <p class="desc">Node.js هو الخادم الذي يشغّل الموقع ويرسل الإيميلات. يجب تثبيته أولاً.</p>
+
+      <div class="instr">
+        <div class="instr-num">1</div>
+        <div class="instr-body">
+          <div class="instr-title">تحميل Node.js</div>
+          <div class="instr-text">افتح المتصفح واذهب على: <a href="https://nodejs.org" target="_blank">nodejs.org</a><br/>اضغط على الزر الأخضر الكبير <strong>"LTS"</strong> (الإصدار المستقر) وحمّله</div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">2</div>
+        <div class="instr-body">
+          <div class="instr-title">تثبيت Node.js</div>
+          <div class="instr-text">افتح الملف المحمّل وثبّته — اضغط <strong>Next</strong> في كل خطوة حتى <strong>Finish</strong></div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">3</div>
+        <div class="instr-body">
+          <div class="instr-title">تحقق من التثبيت</div>
+          <div class="instr-text">افتح <strong>CMD</strong> (اضغط Win+R → اكتب <code>cmd</code> → Enter) وشغّل:</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copy(this,'node -v')">📋 نسخ</button>
+        <pre>node -v
+npm -v</pre>
+      </div>
+      <div class="alert alert-ok">
+        <div class="alert-icon">✅</div>
+        <div>إذا ظهر رقم إصدار مثل <code>v20.x.x</code> فـ Node.js مثبّت بنجاح!</div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">4</div>
+        <div class="instr-body">
+          <div class="instr-title">استخراج ملفات المشروع</div>
+          <div class="instr-text">استخرج ملف <code>autocare-complete.zip</code> في مكان سهل مثل <code>C:\autocare</code></div>
+        </div>
+      </div>
+
+      <div class="alert alert-info">
+        <div class="alert-icon">ℹ️</div>
+        <div>إذا كان VS Code مثبّتاً لديك، افتح مجلد <code>autocare</code> فيه لسهولة التعديل</div>
+      </div>
+
+      <div class="checklist">
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>حمّلت Node.js وثبّته</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div><code>node -v</code> يُظهر رقم الإصدار</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>استخرجت ملفات المشروع</div>
+      </div>
+
+      <div class="step-nav">
+        <div></div>
+        <button class="btn btn-main" onclick="goTo(2)">التالي: إعداد Firebase ←</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════ STEP 2: Firebase ══════════════════ -->
+    <div class="step-page" id="page2">
+      <div class="step-badge">⬡ الخطوة 2 من 6</div>
+      <h1>إعداد Firebase</h1>
+      <p class="desc">Firebase هو قاعدة البيانات السحابية — يخزّن المستخدمين والسيارات والصيانة. مجاني ويعمل مع مشروعك <strong>autocar-d2e2d</strong>.</p>
+
+      <div class="alert alert-ok">
+        <div class="alert-icon">✅</div>
+        <div>مشروع Firebase موجود بالفعل: <strong>autocar-d2e2d</strong><br/>البيانات مضبوطة تلقائياً في ملف <code>firebase-config.js</code></div>
+      </div>
+
+      <div style="font-size:15px;font-weight:800;margin:20px 0 12px">الخطوات المطلوبة في Firebase Console:</div>
+
+      <div class="instr">
+        <div class="instr-num">1</div>
+        <div class="instr-body">
+          <div class="instr-title">تفعيل Authentication</div>
+          <div class="instr-text">افتح: <a href="https://console.firebase.google.com/project/autocar-d2e2d/authentication" target="_blank">console.firebase.google.com/project/autocar-d2e2d/authentication</a><br/>اضغط <strong>Get started</strong> → <strong>Email/Password</strong> → فعّل المفتاح الأول → <strong>Save</strong></div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">2</div>
+        <div class="instr-body">
+          <div class="instr-title">إنشاء Firestore Database</div>
+          <div class="instr-text">اذهب لـ <strong>Build → Firestore Database</strong> → <strong>Create database</strong><br/>اختر <strong>Start in test mode</strong> → اختر موقع <strong>europe-west6</strong> → <strong>Enable</strong></div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">3</div>
+        <div class="instr-body">
+          <div class="instr-title">نسخ قواعد الأمان</div>
+          <div class="instr-text">في Firestore → تبويب <strong>Rules</strong> → احذف كل المحتوى → انسخ ما يلي والصقه:</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyBlock(this, 'rulesCode')">📋 نسخ</button>
+        <pre id="rulesCode">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuth() { return request.auth != null; }
+    function isOwner(uid) { return isAuth() && request.auth.uid == uid; }
+    function getRole() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function isAdmin() { return isAuth() && getRole() == 'admin'; }
+    function isTech()  { return isAuth() && getRole() == 'technician'; }
+
+    match /users/{uid}          { allow read: if isAuth(); allow create: if isOwner(uid); allow update: if isOwner(uid)||isAdmin(); allow delete: if isAdmin(); }
+    match /technicians/{uid}    { allow read: if true; allow create: if isAuth(); allow update: if isOwner(uid)||isAdmin(); allow delete: if isAdmin(); }
+    match /cars/{id}            { allow read,update,delete: if isAuth()&&resource.data.userId==request.auth.uid; allow create: if isAuth(); }
+    match /maintenance/{id}     { allow read,update,delete: if isAuth()&&resource.data.userId==request.auth.uid; allow create: if isAuth(); }
+    match /services/{id}        { allow read: if true; allow create: if isTech()||isAdmin(); allow update,delete: if isAuth()&&(resource.data.technicianId==request.auth.uid||isAdmin()); }
+    match /ratings/{id}         { allow read: if true; allow create: if isAuth(); allow update,delete: if isAdmin(); }
+    match /notifications/{id}   { allow read: if isAuth()&&resource.data.userId==request.auth.uid; allow create: if isAuth(); allow update: if isAuth()&&resource.data.userId==request.auth.uid; allow delete: if isAdmin(); }
+    match /posts/{id}           { allow read: if true; allow create: if isAuth(); allow update,delete: if isAuth()&&(resource.data.authorId==request.auth.uid||isAdmin());
+      match /likes/{uid}        { allow read: if true; allow write: if isOwner(uid); } }
+    match /comments/{id}        { allow read: if true; allow create: if isAuth(); allow delete: if isAuth()&&(resource.data.authorId==request.auth.uid||isAdmin()); }
+    match /conversations/{id}   { allow read,write: if isAuth();
+      match /messages/{mid}     { allow read,create,update: if isAuth(); } }
+    match /mail/{id}            { allow create: if isAuth(); allow read,update,delete: if isAdmin(); }
+  }
+}</pre>
+      </div>
+      <div class="instr">
+        <div class="instr-num">4</div>
+        <div class="instr-body">
+          <div class="instr-title">نشر القواعد</div>
+          <div class="instr-text">اضغط زر <strong>Publish</strong> → اضغط مجدداً <strong>Publish</strong> للتأكيد ✅</div>
+        </div>
+      </div>
+
+      <div class="checklist">
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>فعّلت Authentication → Email/Password</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>أنشأت Firestore Database (europe-west6)</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>نسخت قواعد الأمان وضغطت Publish</div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn btn-back" onclick="goTo(1)">← السابق</button>
+        <button class="btn btn-main" onclick="goTo(3)">التالي: إعداد Brevo ←</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════ STEP 3: Brevo ══════════════════ -->
+    <div class="step-page" id="page3">
+      <div class="step-badge">⬡ الخطوة 3 من 6</div>
+      <h1>إعداد Brevo للإيميل</h1>
+      <p class="desc">Brevo هو خدمة إرسال الإيميلات — مجاني 300 إيميل/يوم بدون بطاقة بنكية. يُستخدم لإرسال كود التحقق OTP وتذكيرات الصيانة.</p>
+
+      <div class="instr">
+        <div class="instr-num">1</div>
+        <div class="instr-body">
+          <div class="instr-title">إنشاء حساب Brevo</div>
+          <div class="instr-text">افتح: <a href="https://app.brevo.com/account/register" target="_blank">app.brevo.com/account/register</a><br/>أدخل: الاسم + بريدك + كلمة مرور → <strong>Create account</strong> (بدون بطاقة)</div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">2</div>
+        <div class="instr-body">
+          <div class="instr-title">الحصول على API Key</div>
+          <div class="instr-text">بعد الدخول: اضغط على اسمك في أعلى اليسار → <strong>SMTP & API</strong><br/>اضغط تبويب <strong>API Keys</strong> → <strong>Generate a new API key</strong><br/>اكتب الاسم: <code>AutoCare</code> → <strong>Generate</strong><br/><strong>انسخ المفتاح</strong> (يبدأ بـ <code>xkeysib-</code>) — لن يظهر مجدداً!</div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">3</div>
+        <div class="instr-body">
+          <div class="instr-title">إضافة بريد المرسل</div>
+          <div class="instr-text">في Brevo: <strong>Senders & IPs → Senders → Add a Sender</strong><br/>اسم المرسل: <code>AutoCare</code> | البريد: بريدك الحقيقي مثل <code>wissallaggoun55@gmail.com</code><br/>اضغط <strong>Save</strong> → ستصلك رسالة تأكيد → افتحها واضغط <strong>Confirm</strong></div>
+        </div>
+      </div>
+
+      <div class="alert alert-warn">
+        <div class="alert-icon">⚠️</div>
+        <div>يجب أن يكون بريد المرسل <strong>نفس البريد</strong> الذي أكّدته في Brevo. استخدم بريدك الشخصي الحقيقي.</div>
+      </div>
+
+      <div class="checklist">
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>أنشأت حساب Brevo</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>حصلت على API Key (xkeysib-...)</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>أضفت بريد المرسل وأكّدته</div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn btn-back" onclick="goTo(2)">← السابق</button>
+        <button class="btn btn-main" onclick="goTo(4)">التالي: ملف .env ←</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════ STEP 4: .env ══════════════════ -->
+    <div class="step-page" id="page4">
+      <div class="step-badge">⬡ الخطوة 4 من 6</div>
+      <h1>إنشاء ملف .env</h1>
+      <p class="desc">ملف <code>.env</code> يخزّن إعدادات الخادم السرية مثل API Keys. يُنشأ مرة واحدة فقط.</p>
+
+      <div class="instr">
+        <div class="instr-num">1</div>
+        <div class="instr-body">
+          <div class="instr-title">افتح مجلد المشروع</div>
+          <div class="instr-text">اذهب لمجلد <code>autocare</code> الذي استخرجته — ستجد فيه ملف <code>.env.example</code></div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">2</div>
+        <div class="instr-body">
+          <div class="instr-title">إنشاء ملف .env</div>
+          <div class="instr-text">انسخ الملف <code>.env.example</code> وسمّه <code>.env</code> (بنقطة في البداية بدون امتداد)<br/>أو: في CMD داخل مجلد autocare:</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copy(this,'copy .env.example .env')">📋 نسخ</button>
+        <pre>copy .env.example .env</pre>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">3</div>
+        <div class="instr-body">
+          <div class="instr-title">تعديل ملف .env</div>
+          <div class="instr-text">افتح <code>.env</code> بـ Notepad أو VS Code وعدّل هذه القيم:</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyBlock(this,'envCode')">📋 نسخ القالب</button>
+        <pre id="envCode">BREVO_API_KEY=xkeysib-ضع-مفتاح-brevo-هنا
+FROM_EMAIL=بريدك@gmail.com
+FROM_NAME=AutoCare
+APP_URL=http://localhost:3000
+PORT=3000
+NODE_ENV=development</pre>
+      </div>
+
+      <div class="alert alert-warn">
+        <div class="alert-icon">⚠️</div>
+        <div>استبدل <code>xkeysib-ضع-مفتاح-brevo-هنا</code> بمفتاح Brevo الحقيقي<br/>واستبدل <code>بريدك@gmail.com</code> ببريدك الذي أضفته في Brevo</div>
+      </div>
+
+      <div class="alert alert-info">
+        <div class="alert-icon">💡</div>
+        <div>إذا أوفت Brevo غير جاهز حالياً — لا مشكلة! الموقع يعمل بالـ DEV Mode: الكود يظهر في الـ Terminal</div>
+      </div>
+
+      <div class="checklist">
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>أنشأت ملف .env من .env.example</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>أضفت BREVO_API_KEY الصحيح</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>أضفت FROM_EMAIL الصحيح</div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn btn-back" onclick="goTo(3)">← السابق</button>
+        <button class="btn btn-main" onclick="goTo(5)">التالي: تشغيل الموقع ←</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════ STEP 5: تشغيل ══════════════════ -->
+    <div class="step-page" id="page5">
+      <div class="step-badge">⬡ الخطوة 5 من 6</div>
+      <h1>تشغيل الموقع</h1>
+      <p class="desc">الآن نثبّت المكتبات ونشغّل الخادم. هذا أسهل جزء!</p>
+
+      <div class="instr">
+        <div class="instr-num">1</div>
+        <div class="instr-body">
+          <div class="instr-title">افتح Terminal في مجلد autocare</div>
+          <div class="instr-text">الطريقة الأسهل: اضغط على مجلد <code>autocare</code> بـ VS Code → Terminal → New Terminal<br/>أو: اضغط <strong>Shift + كليك يمين</strong> داخل المجلد → <strong>Open PowerShell here</strong></div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">2</div>
+        <div class="instr-body">
+          <div class="instr-title">تثبيت المكتبات (مرة واحدة فقط)</div>
+          <div class="instr-text">شغّل هذا الأمر وانتظر حتى ينتهي (30-60 ثانية):</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copy(this,'npm install')">📋 نسخ</button>
+        <pre>npm install</pre>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">3</div>
+        <div class="instr-body">
+          <div class="instr-title">تشغيل الخادم</div>
+          <div class="instr-text">شغّل:</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copy(this,'npm start')">📋 نسخ</button>
+        <pre>npm start</pre>
+      </div>
+
+      <div class="alert alert-ok">
+        <div class="alert-icon">✅</div>
+        <div>يجب أن تظهر هذه الرسالة في Terminal:<br/>
+        <code>🔧 AutoCare Server v3.0</code><br/>
+        <code>🌐  http://localhost:3000</code><br/>
+        <code>📧  Email: Brevo API</code></div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">4</div>
+        <div class="instr-body">
+          <div class="instr-title">فتح الموقع</div>
+          <div class="instr-text">افتح المتصفح واذهب على:</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copy(this,'http://localhost:3000')">📋 نسخ</button>
+        <pre>http://localhost:3000</pre>
+      </div>
+
+      <div class="alert alert-warn">
+        <div class="alert-icon">⚠️</div>
+        <div>لا تغلق Terminal أثناء استخدام الموقع — إغلاقه يوقف الخادم. اتركه مفتوحاً دائماً.</div>
+      </div>
+
+      <div class="checklist">
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>شغّلت npm install بدون أخطاء</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>شغّلت npm start وظهرت رسالة النجاح</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>فتحت localhost:3000 وظهرت صفحة الدخول</div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn btn-back" onclick="goTo(4)">← السابق</button>
+        <button class="btn btn-main" onclick="goTo(6)">التالي: إنشاء حساب Admin ←</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════ STEP 6: Admin ══════════════════ -->
+    <div class="step-page" id="page6">
+      <div class="step-badge">⬡ الخطوة 6 من 6</div>
+      <h1>إنشاء حساب المشرف</h1>
+      <p class="desc">حساب Admin يعطيك تحكم كامل في الموقع. يُنشأ يدوياً في Firebase مرة واحدة.</p>
+
+      <div style="font-size:15px;font-weight:800;margin-bottom:14px">الجزء أ — إنشاء المستخدم في Authentication:</div>
+
+      <div class="instr">
+        <div class="instr-num">1</div>
+        <div class="instr-body">
+          <div class="instr-title">إضافة المستخدم</div>
+          <div class="instr-text">افتح: <a href="https://console.firebase.google.com/project/autocar-d2e2d/authentication/users" target="_blank">Authentication → Users</a><br/>اضغط <strong>Add user</strong></div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">2</div>
+        <div class="instr-body">
+          <div class="instr-title">أدخل البيانات</div>
+          <div class="instr-text">
+            📧 Email: <code>admin@autocare.dz</code><br/>
+            🔒 Password: <code>Admin@2024!</code> (غيّرها لاحقاً)<br/>
+            اضغط <strong>Add user</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">3</div>
+        <div class="instr-body">
+          <div class="instr-title">انسخ الـ UID</div>
+          <div class="instr-text">ستظهر قائمة المستخدمين — انسخ الـ <strong>User UID</strong> (السلسلة الطويلة مثل <code>abc123xyz456...</code>)</div>
+        </div>
+      </div>
+
+      <div style="font-size:15px;font-weight:800;margin:20px 0 14px">الجزء ب — إضافة بيانات Admin في Firestore:</div>
+
+      <div class="instr">
+        <div class="instr-num">4</div>
+        <div class="instr-body">
+          <div class="instr-title">إنشاء مجموعة users</div>
+          <div class="instr-text">اذهب لـ <a href="https://console.firebase.google.com/project/autocar-d2e2d/firestore" target="_blank">Firestore Database → Data</a><br/>اضغط <strong>+ Start collection</strong> → اسمها: <code>users</code> → <strong>Next</strong></div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">5</div>
+        <div class="instr-body">
+          <div class="instr-title">أدخل Document ID</div>
+          <div class="instr-text">في <strong>Document ID</strong>: الصق الـ <strong>UID</strong> الذي نسخته من Authentication</div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">6</div>
+        <div class="instr-body">
+          <div class="instr-title">أضف الحقول</div>
+          <div class="instr-text">اضغط <strong>+ Add field</strong> لكل حقل وأضف هذه الحقول بالضبط:</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <pre>uid          → string  → (الصق UID هنا)
+name         → string  → مشرف النظام
+email        → string  → admin@autocare.dz
+role         → string  → admin
+phone        → string  → 0550000000
+emailVerified→ boolean → true
+banned       → boolean → false</pre>
+      </div>
+
+      <div class="instr">
+        <div class="instr-num">7</div>
+        <div class="instr-body">
+          <div class="instr-title">حفظ</div>
+          <div class="instr-text">اضغط <strong>Save</strong> ✅</div>
+        </div>
+      </div>
+
+      <div class="alert alert-ok">
+        <div class="alert-icon">🎉</div>
+        <div>الآن يمكنك الدخول بـ <strong>admin@autocare.dz</strong> وكلمة المرور <strong>Admin@2024!</strong><br/>ستنتقل تلقائياً للوحة الإدارة!</div>
+      </div>
+
+      <div class="checklist">
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>أنشأت المستخدم في Authentication</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>نسخت الـ UID</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>أنشأت مجموعة users في Firestore بالـ UID</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>أضفت role = admin وضغطت Save</div>
+        <div class="check-item" onclick="tick(this)"><div class="check-box">✓</div>جرّبت الدخول بـ admin@autocare.dz ✅</div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn btn-back" onclick="goTo(5)">← السابق</button>
+        <button class="btn btn-main" onclick="goTo(7)">🎉 اكتمل الإعداد!</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════ STEP 7: Done ══════════════════ -->
+    <div class="step-page" id="page7">
+      <div class="success-hero">
+        <div class="success-icon">🎉</div>
+        <div class="success-title">موقعك جاهز 100%!</div>
+        <p class="success-sub">
+          مشروع AutoCare يعمل ومربوط بـ Firebase<br/>
+          الخادم: Node.js | قاعدة البيانات: Firestore | الإيميل: Brevo API<br/>
+          نظام OTP ✅ | تذكيرات الصيانة ✅ | Cron Job يومي ✅
+        </p>
+
+        <div class="links-grid">
+          <div class="link-card" onclick="window.open('http://localhost:3000','_blank')">
+            <div class="icon">🏠</div>
+            <div class="title">الموقع الرئيسي</div>
+            <div class="url">localhost:3000</div>
+          </div>
+          <div class="link-card" onclick="window.open('http://localhost:3000/pages/admin-dashboard.html','_blank')">
+            <div class="icon">👑</div>
+            <div class="title">لوحة الإدارة</div>
+            <div class="url">admin@autocare.dz</div>
+          </div>
+          <div class="link-card" onclick="window.open('http://localhost:3000/pages/test-email.html','_blank')">
+            <div class="icon">📧</div>
+            <div class="title">اختبار الإيميل</div>
+            <div class="url">test-email.html</div>
+          </div>
+          <div class="link-card" onclick="window.open('http://localhost:3000/pages/seed-data.html','_blank')">
+            <div class="icon">🌱</div>
+            <div class="title">بيانات تجريبية</div>
+            <div class="url">seed-data.html</div>
+          </div>
+        </div>
+
+        <div style="margin-top:28px;background:rgba(255,255,255,.04);border:1px solid rgba(255,107,0,.2);border-radius:14px;padding:22px;text-align:right;max-width:500px;margin:24px auto 0">
+          <div style="font-size:14px;font-weight:800;margin-bottom:12px">👤 بيانات الدخول:</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.65);line-height:2.2">
+            👑 <strong>Admin:</strong> admin@autocare.dz / Admin@2024!<br/>
+            👤 <strong>مستخدم جديد:</strong> سجّل من صفحة إنشاء حساب<br/>
+            👨‍🔧 <strong>تقني جديد:</strong> سجّل واختر "تقني" — ينتظر موافقة Admin
+          </div>
+        </div>
+
+        <div style="margin-top:24px">
+          <button class="btn btn-main" onclick="goTo(1)" style="margin-right:10px">← إعادة مراجعة الخطوات</button>
+          <button class="btn btn-back" onclick="window.open('http://localhost:3000','_blank')">🚀 افتح الموقع</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+let cur = 1;
+const total = 6;
+
+function goTo(n) {
+  // Hide all
+  document.querySelectorAll('.step-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ns').forEach((b,i) => { b.classList.remove('active'); if(i<n-1) b.classList.add('done'); });
+  document.querySelectorAll('.side-item').forEach((s,i) => { s.classList.remove('active'); if(i<n-1) s.classList.add('done'); });
+
+  document.getElementById('page'+n).classList.add('active');
+  document.querySelectorAll('.ns')[n-1].classList.add('active');
+  document.getElementById('si'+n).classList.add('active');
+
+  const pct = Math.round((n/7)*100);
+  document.getElementById('progBar').style.width = pct+'%';
+
+  cur = n;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function tick(el) {
+  el.classList.toggle('done');
+  el.querySelector('.check-box').textContent = el.classList.contains('done') ? '✓' : '✓';
+}
+
+function copy(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✅ تم النسخ';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+
+function copyBlock(btn, id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✅ تم النسخ';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+</script>
+</body>
+</html>
